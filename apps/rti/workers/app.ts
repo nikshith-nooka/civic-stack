@@ -49,6 +49,8 @@ export function secure(res: Response, nonce: string): Response {
     "Permissions-Policy",
     "camera=(), microphone=(self), geolocation=(), payment=(), usb=()",
   );
+  // No includeSubDomains/preload: other nikshith.cv subdomains are not ours to pin.
+  h.set("Strict-Transport-Security", "max-age=31536000");
   return out;
 }
 
