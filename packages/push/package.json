@@ -1,0 +1,11 @@
+{
+  "name": "@civic/push",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "scripts": {
+    "typecheck": "tsc",
+    "lint": "eslint .",
+    "test": "vitest run"
+  }
+}
