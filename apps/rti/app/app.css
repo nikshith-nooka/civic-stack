@@ -326,7 +326,8 @@
     margin: 0 auto;
     padding: 2rem 1.25rem 4rem;
   }
-  .page--narrow {
+  /* Reading pages: left-aligned with the header, a readable measure. */
+  .page--narrow > * {
     max-width: 46rem;
   }
   .page__title {
@@ -753,7 +754,9 @@
   }
   .register__empty {
     display: grid;
+    align-content: start;
     justify-items: start;
+    min-height: 6.5rem; /* the same while loading and when empty: no shift */
     gap: 1rem;
     margin: 2rem 0;
   }
@@ -910,12 +913,13 @@
     break-inside: avoid;
   }
   .sections__heading {
+    display: flex;
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     font-weight: 600;
   }
   .sections__n {
-    display: inline-block;
+    flex: none;
     min-width: 2rem;
     font-variant-numeric: tabular-nums;
   }

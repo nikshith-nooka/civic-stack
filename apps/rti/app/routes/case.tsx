@@ -154,7 +154,7 @@ export default function CasePage() {
       <p>
         {t("case.filed", {
           date: longDate(c.filedOn),
-          via: t(`cases.via.${c.filedVia ?? "pio"}`).toLowerCase(),
+          via: t(`case.filedVia.${c.filedVia ?? "pio"}`),
         })}{" "}
         <Link to={`/draft?id=${c.id}`}>{t("case.viewDraft")}</Link>
       </p>

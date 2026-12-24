@@ -229,11 +229,17 @@ test.describe("without JavaScript", () => {
       page.getByRole("link", { name: "Official text (PDF, DoPT)" }),
     ).toHaveAttribute("href", /rti\.dopt\.gov\.in/);
   });
+});
 
-  test("the device pages say they need JavaScript", async ({ page }) => {
-    await page.goto("/draft");
-    await expect(page.getByText("needs JavaScript")).toBeVisible();
-  });
+// Chromium with JavaScript turned off by Playwright still parses <noscript>
+// as text, so check the served HTML instead.
+test("the device pages say, without JavaScript, that they need it", async ({
+  request,
+}) => {
+  for (const path of ["/draft", "/cases", "/cases/x", "/cases/x/appeal"])
+    expect(await (await request.get(path)).text(), path).toMatch(
+      /<noscript><p class="note">[^<]*needs JavaScript/,
+    );
 });
 
 test("unknown pages are a real 404; headers are set", async ({ request }) => {
@@ -316,7 +322,9 @@ const PAGES: [string, (page: Page) => Promise<unknown>][] = [
     async (p) => {
       await seedFiledCase(p);
       await p.getByRole("link", { name: "Write first appeal" }).click();
-      await p.locator(".sheet").getByText("First appeal under").waitFor();
+      await p
+        .getByRole("heading", { name: /^First appeal under section 19/ })
+        .waitFor();
     },
   ],
   ["act", (p) => p.goto("/act")],

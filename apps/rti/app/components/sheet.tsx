@@ -163,7 +163,7 @@ export function Sheet({
         {complete && <span className="desk__ready">{t("draft.stamp")}</span>}
       </button>
       <div id={id} className="desk__body" inert={narrow && !open}>
-        <div className="desk__scroll">
+        <div className="desk__scroll" tabIndex={0}>
           <article className="sheet">
             {draft.blocks.map((b, i) => {
               const part = partOf(b, i);

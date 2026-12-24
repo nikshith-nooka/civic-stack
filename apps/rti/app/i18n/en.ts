@@ -41,7 +41,7 @@ export const en = {
   "home.fact.right":
     "Every citizen can ask a public authority for the records, files, letters and orders it holds.",
   "home.fact.fee":
-    "The fee for a Central Government office is ₹10. If you are below the poverty line, there is no fee.",
+    "The fee for a Central Government office is 10 rupees. If you are below the poverty line, there is no fee.",
   "home.fact.feeRule": "RTI Rules, 2012, rule 3",
   "home.fact.time":
     "The office must reply within 30 days, or within 48 hours if the information concerns someone's life or liberty.",
@@ -167,6 +167,9 @@ export const en = {
   "case.back": "All applications",
   "case.to": "To {office}",
   "case.filed": "Filed on {date}, {via}.",
+  "case.filedVia.pio": "by post or by hand to the PIO",
+  "case.filedVia.apio": "through an Assistant PIO",
+  "case.filedVia.online": "on rtionline.gov.in",
   "case.calendarLabel": "Reply due date",
   "case.daysLeft": "{n} days left",
   "case.dayLeft": "1 day left",

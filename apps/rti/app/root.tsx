@@ -11,9 +11,8 @@ import {
 } from "react-router";
 import { SkipLink } from "@civic/ui";
 import { t } from "./i18n/en";
-import { Nonce } from "./nonce";
+import { Css, Nonce } from "./nonce";
 import type { Route } from "./+types/root";
-import "./app.css";
 
 // Preload the body and heading fonts so text paints in them first time.
 export const links: Route.LinksFunction = () =>
@@ -36,6 +35,7 @@ const NAV = [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const nonce = useContext(Nonce);
+  const css = useContext(Css);
   return (
     <html lang="en">
       <head>
@@ -43,7 +43,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#cdb891" />
         <Meta />
-        <Links />
+        <style
+          // Server: the whole stylesheet. Browser: "" and React keeps the
+          // server's text, so the warning about the difference is expected.
+          dangerouslySetInnerHTML={{ __html: css }}
+          suppressHydrationWarning
+        />
+        <Links nonce={nonce} />
       </head>
       <body>
         <SkipLink>{t("skip")}</SkipLink>

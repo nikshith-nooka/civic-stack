@@ -6,3 +6,10 @@ import { createContext } from "react";
  * when it hydrates; the scripts are already in the page by then.
  */
 export const Nonce = createContext<string | undefined>("");
+
+/**
+ * The app's stylesheet, inlined into each page on the server so the first
+ * paint waits for no second request (Lighthouse "render-blocking"). Empty in
+ * the browser: the <style> is already in the page.
+ */
+export const Css = createContext("");

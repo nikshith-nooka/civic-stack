@@ -2,7 +2,8 @@ import { isbot } from "isbot";
 import { renderToReadableStream } from "react-dom/server";
 import type { AppLoadContext, EntryContext } from "react-router";
 import { ServerRouter } from "react-router";
-import { Nonce } from "./nonce";
+import css from "./app.css?inline";
+import { Css, Nonce } from "./nonce";
 
 export default async function handleRequest(
   request: Request,
@@ -17,7 +18,9 @@ export default async function handleRequest(
 
   const body = await renderToReadableStream(
     <Nonce value={nonce}>
-      <ServerRouter context={routerContext} url={request.url} nonce={nonce} />
+      <Css value={css}>
+        <ServerRouter context={routerContext} url={request.url} nonce={nonce} />
+      </Css>
     </Nonce>,
     {
       nonce,

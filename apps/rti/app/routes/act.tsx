@@ -38,14 +38,11 @@ export default function Act({ loaderData }: Route.ComponentProps) {
           return (
             <li key={g.key} className="sections__item">
               <h2 className="sections__heading">
+                {!schedule && <span className="sections__n">{g.key}</span>}
                 <Link to={`/act/${encodeURIComponent(g.ids[0]!)}`}>
-                  {schedule ? (
-                    g.heading[0] + g.heading.slice(1).toLowerCase()
-                  ) : (
-                    <>
-                      <span className="sections__n">{g.key}</span> {g.heading}
-                    </>
-                  )}
+                  {schedule
+                    ? g.heading[0] + g.heading.slice(1).toLowerCase()
+                    : g.heading}
                 </Link>
               </h2>
               {g.ids.length > 1 && (
