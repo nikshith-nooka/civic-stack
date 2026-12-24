@@ -10,14 +10,14 @@ declare module "react-router" {
 const requestHandler = createRequestHandler(build, import.meta.env.MODE);
 
 // The page ships no JavaScript, so no script may run at all.
-export function securityHeaders(dev = false): HeadersInit {
+// Dev uses it too: without <Scripts /> Vite injects no client or styles.
+export function securityHeaders(): HeadersInit {
   return {
     "Content-Security-Policy": [
       "default-src 'none'",
-      // Vite's dev server injects CSS through <style> tags and its client.
-      dev ? "script-src 'self'" : "script-src 'none'",
-      dev ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'",
-      dev ? "connect-src 'self' ws:" : "connect-src 'none'",
+      "script-src 'none'",
+      "style-src 'self'",
+      "connect-src 'none'",
       "img-src 'self'",
       "font-src 'self'",
       "base-uri 'none'",
@@ -37,7 +37,7 @@ export default {
       cloudflare: { env, ctx },
     });
     const headers = new Headers(response.headers);
-    for (const [k, v] of Object.entries(securityHeaders(import.meta.env.DEV))) {
+    for (const [k, v] of Object.entries(securityHeaders())) {
       headers.set(k, v);
     }
     return new Response(response.body, {
