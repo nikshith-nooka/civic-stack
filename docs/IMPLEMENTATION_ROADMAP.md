@@ -54,6 +54,8 @@ All feature issues are closed. What is left before release:
 | Item | Issue | Status | Owner needed |
 |---|---|---|---|
 | Find a reachable dataset with a confirmed licence, or written permission | #21 | Paused | **Owner** (TCPD licence; sansad.in permission) |
+| Decide v1 scope from the 2026-12-24 source check ([#21 comment](https://github.com/nikshith-nooka/civic-stack/issues/21#issuecomment-8025972713), summary in DATA_SOURCES.md §5): Rajya Sabha verbatim Q&A with the prescribed credit; Lok Sabha as metadata and links only | #21 | Decision pending | **Owner** (legal scope, including whether summaries count as "editing") |
+| Permission requests: Lok Sabha Secretariat (text reuse), PRS (MP Track licence), optional Rajya Sabha clarification on summaries, optional TCPD | #21 | None sent | **Owner** |
 
 ## M5: Shared infrastructure
 

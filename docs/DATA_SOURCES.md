@@ -34,7 +34,7 @@ The source PDFs/HTML are not committed; only their hashes are.
 | data.gov.in (§7) | Candidate datasets | Not used | NOT VERIFIED (HTTP 403) | GODL not confirmed | — | — | — | — |
 | CIC copyright policy (§8) | Reuse terms for cic.gov.in | — | VERIFIED | Reuse after permission by mail | — | — | — | Only the Gazette rules are cited |
 | sansad.in / Lok Sabha (§4) | Parliament questions | MP Tracker (paused) | VERIFIED (terms) | No reproduction without permission | Yes, if referred to | — | Needs permission | MP Tracker paused (#21) |
-| TCPD-IPD / LokDhaba (§9–13) | Lok Sabha Question Hour data | MP Tracker (paused) | NOT VERIFIED (timeout / refused) | Unknown | — | — | Licence unconfirmed | Paused (#21) |
+| TCPD-IPD / LokDhaba (§9–13) | Lok Sabha Question Hour data | MP Tracker (paused) | NOT VERIFIED (timeout / refused) | Unknown | — | — | Licence unconfirmed | Paused (#21); see §5 |
 | rajyasabha.nic.in (§9–13) | Rajya Sabha data | Not used | NOT VERIFIED (timeout) | Unknown | — | — | — | — |
 | Telangana SIC (§9–13) | State RTI | Not used (state RTI out of scope for v1) | NOT VERIFIED (DNS) | Unknown | — | — | — | State matters get a "file with the State PIO" message |
 
@@ -59,3 +59,18 @@ There is no scheduled refresh; PLAN.md's weekly GitHub Action does not exist. A 
 |---|---|---|
 | RTI Saathi | `/about`, Act pages | `/about` text from `apps/rti/app/i18n/en.ts:286` ("Source: RTI Online, Department of Personnel and Training, Government of India."), matching `meta.acknowledgement` in `data/public-authorities.json`; `/act/:unit` links `act.meta.source_url` (`routes/act-unit.tsx`) |
 | MedPrice | Footer on every page, medicine page | PIB list name, date and entry count, tested against `data/jan-aushadhi.json` meta in `apps/medprice/app/lib/format.test.ts` |
+
+---
+
+## 5. MP Tracker candidate sources (checked 2026-12-24, #21)
+
+Findings from the source check posted on issue #21: <https://github.com/nikshith-nooka/civic-stack/issues/21#issuecomment-8025972713>. Verbatim terms are in that comment and are not copied here. Nothing below is used in code; MP Tracker is paused, and the owner has not yet decided the v1 scope. No permission e-mails have been sent.
+
+| Source | Provides | Reuse (per the #21 comment) | Attribution | Status / next step |
+|---|---|---|---|---|
+| Rajya Sabha Debates (Official Report), Disclaimer PDF https://sansad.in/uploads/Disclaimer_RSD_FV_ENGLISH_6720645cc7.pdf (SHA-256 `8f0ceac033cb6d9500b7955884f62766b8e2e0de0fb9b97513d90b2d70a1080b`, as given by the coordinator; not re-hashed for this document) | Rajya Sabha Q&A and debate text | Reuse without permission, but **verbatim only** (no editing) | Yes, in the prescribed form ("Reproduced from Parliamentary Debates, Rajya Sabha Official Report …") | Usable. The owner must decide whether an AI summary next to the verbatim text counts as "editing" |
+| data.gov.in "Answers Data of Rajya Sabha Questions" CSVs | Annexure tables only (no MP name, question or answer text) | GODL | Yes (GODL §5) | Usable for the annexure tables. Full session range NOT VERIFIED |
+| PRS MP Track CSV (18th Lok Sabha) | 545 MPs; per-MP counts, state, constituency, party | Footer says CC BY 4.0 but also "All Rights Reserved" | CC BY if confirmed | **Ask PRS** before use |
+| Lok Sabha: sansad.in, eLibrary (OAI-PMH), eparlib | Lok Sabha questions and debates | No reproduction without permission | — | Links only, unless the Lok Sabha Secretariat gives permission |
+| TCPD-IPD (Ashoka) | Lok Sabha Question Hour dataset | Licence unconfirmed; the Lok Sabha text inside stays under LS copyright | — | Unreachable on 2026-12-24; not usable |
+| Ministry sites (DEA, MHA) | Ministry answers and documents | Permission required | — | Not usable without permission |
