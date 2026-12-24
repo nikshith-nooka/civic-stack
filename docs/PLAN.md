@@ -87,11 +87,12 @@ civic-stack/
 | PIB annexure: list of 2,110 generic medicines under PMBJP till 31.12.2025 | MedPrice | 97-page PDF; drug code, generic name, unit size; **no prices**. 2,108 of 2,110 rows parse with a first pass. | Content VERIFIED; PIB reuse terms NOT VERIFIED (#7) |
 | pmbi.co.in Product & MRP list | MedPrice (prices) | 2,453 products. Copyright page: may be reproduced "after taking proper permission by sending a mail to us". | Prices **not shown** until permission is granted |
 | NPPA ceiling prices | MedPrice (later) | 935 formulations as on 1.12.2025 (PIB). nppaindia.nic.in did not respond on 2026-12-23. | NOT VERIFIED |
-| rtionline.gov.in | RTI Saathi | 2,930 central public authorities. Policy: may be reproduced free of charge without specific permission, with the source acknowledged; no framing. | VERIFIED |
-| RTI Act 2005 (DoPT / India Code) | RTI Saathi | Both sites respond; text and reuse terms still to be read. | NOT VERIFIED (#7) |
-| RTI Rules 2012 | RTI Saathi | Fee, BPL exemption, timelines to be read from the Rules text. | NOT VERIFIED (#7) |
+| rtionline.gov.in | RTI Saathi | 2,932 central public authorities. Policy: may be reproduced free of charge without specific permission, with the source acknowledged; no framing. | VERIFIED |
+| RTI Act 2005 as amended (rti.dopt.gov.in PDF, as on 18 Nov 2025) | RTI Saathi | 31 sections, 2 schedules. Section 7(1): reply within 30 days; section 19(1): first appeal within 30 days. Text in data/raw/rti-act-2005.txt. India Code terms unreadable (page is built in the browser). | Text VERIFIED; India Code terms NOT VERIFIED |
+| RTI Rules 2012 (Gazette, 31 July 2012, CIC copy) | RTI Saathi | Rule 3: fee of ten rupees; rule 4: two rupees a page for copies; rule 5: no fee below the poverty line with a certificate. Later amendments not yet checked. | VERIFIED |
 | Telangana State Information Commission | RTI Saathi (later) | Site did not respond on 2026-12-23. | NOT VERIFIED; state RTI is out of scope for v1 |
 | TCPD-IPD (Lok Sabha Question Hour, 1999–2019) | MP Tracker | Sites did not respond; licence unconfirmed. | Paused (#21) |
+| sansad.in (Lok Sabha) | MP Tracker | Privacy policy: contents "may not be reproduced partially or fully, without due permission". | VERIFIED: permission needed |
 
 The full table with verbatim quotes lives in `docs/sources.md` (#7).
 
