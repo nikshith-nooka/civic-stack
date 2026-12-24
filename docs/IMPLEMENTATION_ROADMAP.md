@@ -73,7 +73,7 @@ No issues yet. Candidates from [QA_STRATEGY.md](QA_STRATEGY.md) and [SECURITY.md
 
 | Item | Status |
 |---|---|
-| Run e2e or a header check against the built Worker, not only `react-router dev` | Not started |
+| Run e2e or a header check against the built Worker, not only `react-router dev` | Done: `e2e/prod-headers.spec.ts` on the production builds (#58; homepage added in #59) |
 | Lighthouse in CI or a scripted, recorded run | Not started |
 | Dependency update / audit in CI | Not started |
 | Live-site smoke test after deploy (routes, CSP, console errors) | Part of #15 / #20 done criteria |

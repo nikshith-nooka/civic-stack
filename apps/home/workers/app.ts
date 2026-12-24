@@ -28,6 +28,7 @@ export function securityHeaders(): HeadersInit {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy":
       "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    "Strict-Transport-Security": "max-age=31536000",
   };
 }
 
