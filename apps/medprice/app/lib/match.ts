@@ -178,9 +178,10 @@ function candidates(
 function recognise(
   index: Index,
   words: Word[],
-): (Recognised & { pos: number[]; cost: number })[] {
+): (Recognised & { pos: number[]; cost: number; typos: number })[] {
   const cand = candidates(index, words);
-  const found: (Recognised & { pos: number[]; cost: number })[] = [];
+  const found: (Recognised & { pos: number[]; cost: number; typos: number })[] =
+    [];
   const tryKeys = (need: (kw: string[]) => string[], maxMissing = 0) => {
     for (const [key, kw] of index.keys) {
       const pos: number[] = [];
@@ -202,7 +203,7 @@ function recognise(
       // vaccine"): only when what was typed is spelled right, and it costs more
       // than any typo so a whole name read from the same words wins.
       if (missing && (cost || kw.length < 2)) continue;
-      found.push({ key, pos, cost: cost + 3 * missing });
+      found.push({ key, pos, cost: cost + 3 * missing, typos: cost });
     }
   };
   tryKeys((kw) => kw, 1);
@@ -224,7 +225,7 @@ function recognise(
   );
   return kept.map((k) => {
     const typed = k.pos.map((p) => words[p]!.text).join(" ");
-    return k.cost ? { ...k, typed } : k;
+    return k.typos ? { ...k, typed } : k;
   });
 }
 

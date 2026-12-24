@@ -86,6 +86,8 @@ test("list rows with no strength are found by name", () => {
   expect(top("rabies vaccine", 1)).toEqual(["574"]);
   expect(top("hpv vaccine", 1)).toEqual(["2819"]);
   expect(top("ragi sticks", 1)).toEqual(["2783"]);
+  // A left-out word is not a misspelling: no "read as" note.
+  expect(match(index, "glucose powder").salts[0]).not.toHaveProperty("typed");
 });
 
 test("brand names get the brand message", () => {
