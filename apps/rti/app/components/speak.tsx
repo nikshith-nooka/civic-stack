@@ -1,6 +1,9 @@
 // "Speak": records up to a minute with MediaRecorder and sends it once to
 // /api/transcribe (workers/transcribe.ts); the words come back into the field
-// for the person to check. Shown only where the browser can record.
+// for the person to check. Rendered on the server, so nothing moves when the
+// page hydrates (a click aimed at the button below must not land on it);
+// hidden without JavaScript (root.tsx) and removed where the browser cannot
+// record.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLang, useT } from "../i18n/lang";
 
@@ -30,7 +33,7 @@ export function Speak({
 }) {
   const t = useT();
   const lang = useLang();
-  const supported = useSyncExternalStore(never, canRecord, () => false);
+  const supported = useSyncExternalStore(never, canRecord, () => true);
   const [state, setState] = useState<"idle" | "recording" | "working">("idle");
   const [secs, setSecs] = useState(0);
   const [message, setMessage] = useState("");

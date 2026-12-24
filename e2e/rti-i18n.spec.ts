@@ -335,6 +335,19 @@ test("voice resting for the day, too many tries, and a blocked microphone", asyn
   await expect(said).toContainText("మైక్రోఫోన్ ఆపివేయబడింది");
 });
 
+// The button is in the server's HTML, so nothing moves when the page
+// hydrates; without JavaScript it is hidden. (Chromium with JavaScript turned
+// off by Playwright still parses <noscript> as text: check the HTML.)
+test("Speak is in the first HTML and hidden without JavaScript", async ({
+  request,
+}) => {
+  const html = await (await request.get("/?lang=te")).text();
+  expect(html).toMatch(/<button[^>]*speak__button[^>]*>మాట్లాడండి/);
+  expect(html).toContain(
+    "<noscript><style>.speak{display:none}</style></noscript>",
+  );
+});
+
 test("no Speak button where the browser cannot record", async ({ page }) => {
   await page.addInitScript(() => {
     delete (window as unknown as Record<string, unknown>).MediaRecorder;

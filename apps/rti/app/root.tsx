@@ -104,6 +104,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           />
         ))}
         <Links nonce={nonce} />
+        <noscript>
+          <style>{".speak{display:none}"}</style>
+        </noscript>
       </head>
       <body>
         <SkipLink>{t("skip")}</SkipLink>
