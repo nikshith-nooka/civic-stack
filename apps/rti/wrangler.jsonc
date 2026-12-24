@@ -5,4 +5,21 @@
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Reminders: see workers/reminders.ts and packages/push/README.md.
+  // Secrets (never here): `npx wrangler secret put VAPID_PRIVATE_KEY` and
+  // `npx wrangler secret put VAPID_PUBLIC_KEY`; locally in .dev.vars.
+  "vars": {
+    // "do" = Durable Object alarms; "cron" = D1 table + the cron below.
+    "REMINDER_BACKEND": "do",
+    "VAPID_SUBJECT": "https://rti.nikshith.cv",
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "REMINDERS", "class_name": "Reminders" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }],
+  // Sends due reminders from D1 when REMINDER_BACKEND is "cron"; returns at
+  // once otherwise. To switch to "cron": `npx wrangler d1 create civic-reminders`,
+  // add the binding below with its id, and set REMINDER_BACKEND to "cron".
+  //   "d1_databases": [{ "binding": "REMINDERS_DB", "database_name": "civic-reminders", "database_id": "<id>" }],
+  "triggers": { "crons": ["*/15 * * * *"] },
 }
