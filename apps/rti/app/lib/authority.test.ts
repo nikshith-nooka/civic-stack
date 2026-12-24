@@ -90,9 +90,11 @@ async function accuracy(split: string) {
   return { top1, top3 };
 }
 
+// findAuthority() is not used by any route yet (see the hybrid-search issue
+// #53); `/` uses suggest(), measured in authority.server.test.ts.
 // Floors are the measured scores (dev after tuning, heldout scored once), so a
 // rule change that loses a correct answer fails here.
-describe("eval (apps/rti/eval/problems.json)", () => {
+describe("eval of findAuthority(), not used by any route yet (#53)", () => {
   test("dev", async () => {
     expect(await accuracy("dev")).toEqual({ top1: 25, top3: 25 });
   });
