@@ -1,5 +1,7 @@
 # Data sources
 
+> **Moved, 2026-12-24 (#69):** MedPrice now lives in [nikshith-nooka/medprice](https://github.com/nikshith-nooka/medprice) and MP Tracker in [nikshith-nooka/mp-tracker](https://github.com/nikshith-nooka/mp-tracker). Parts of this document that describe `apps/medprice` or MP Tracker record the state before the move.
+
 Registry of every source civic-stack uses or has considered, with access and reuse status. Verbatim licence quotes, URLs and dates read are in [sources.md](sources.md) (section numbers below point there); this file does not repeat them. Counts and hashes come from each file's `meta` block on `main` (82a6697) and from a `python3` count run for this audit.
 
 ---

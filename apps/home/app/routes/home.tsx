@@ -309,7 +309,7 @@ export default function Home() {
                   </span>
                 </p>
                 <p>
-                  <a href={`${REPO}/tree/main/apps/medprice`}>
+                  <a href="https://github.com/nikshith-nooka/medprice">
                     MedPrice’s source code
                   </a>
                 </p>
@@ -332,15 +332,21 @@ export default function Home() {
               <div className="product__text">
                 <h3 id="mp">MP Tracker</h3>
                 <p>
-                  <span className="status">
-                    Paused until a legal data source is confirmed.
-                  </span>
+                  <span className="status">Being built. Not live yet.</span>
                 </p>
                 <p>
-                  It would show what your Member of Parliament asked in
-                  Parliament. The Lok Sabha website, sansad.in, says its
-                  contents may not be reproduced without permission, so nothing
-                  is being built until a source we may reuse is confirmed.
+                  It will show what Members of Parliament asked and what the
+                  government answered. Rajya Sabha answers are reproduced word
+                  for word from its official Debates, which allow reuse with a
+                  credit line, each with a clearly labelled summary beside it.
+                  The Lok Sabha website, sansad.in, says its contents may not be
+                  reproduced without permission, so Lok Sabha questions appear
+                  only as links to sansad.in.
+                </p>
+                <p>
+                  <a href="https://github.com/nikshith-nooka/mp-tracker">
+                    MP Tracker’s source code
+                  </a>
                 </p>
               </div>
             </article>
