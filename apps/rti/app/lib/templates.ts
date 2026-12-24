@@ -137,3 +137,82 @@ export const WARN = {
   state:
     "This goes to the State Public Information Officer. The central RTI Rules, 2012 do not apply; the State's own rules set the fee and how to pay it.",
 } as const;
+
+/**
+ * First appeal under section 19(1). Same rules as `T`: every fixed sentence
+ * of an appeal is here, `cites` are unit ids, a `{slot}` is the appellant's
+ * own input (or, for `{section}`, the citation of a unit they picked).
+ */
+export const A = {
+  title: {
+    text: "First appeal under section 19(1) of the Right to Information Act, 2005",
+    cites: ["s19(1)"],
+  },
+  // s19(1): "...to such officer who is senior in rank to the Central Public
+  // Information Officer or State Public Information Officer..."
+  toFaa: {
+    text: "The First Appellate Authority (officer senior in rank to the Public Information Officer)",
+    cites: ["s19(1)"],
+  },
+  subject: {
+    text: "Subject: First appeal about my RTI application dated {date}",
+  },
+  application: {
+    text: "My application dated {date} was made under section 6(1) of the Act.",
+    cites: ["s6(1)"],
+  },
+  applicationSubject: { text: "Subject of the application: {subject}" },
+  applicationRef: { text: "Application reference: {ref}" },
+  reply: { text: "I received a reply dated {date}." },
+  replyRef: { text: "Reply reference: {ref}" },
+  opening: {
+    text: "I file this first appeal under section 19(1) of the Right to Information Act, 2005 about my application, on the grounds below.",
+    cites: ["s19(1)"],
+  },
+  noReply: {
+    text: "I did not receive a decision within the time specified in section 7(1). Under section 7(2) the request is deemed to have been refused.",
+    cites: ["s7(1)", "s7(2)"],
+  },
+  incomplete: {
+    text: "The reply does not give all the information I asked for in my application.",
+    cites: ["s19(1)"],
+  },
+  // {section} is the citation of the unit the reply refused under; s19(5):
+  // "In any appeal proceedings, the onus to prove that a denial of a request
+  // was justified shall be on the ... Public Information Officer ..."
+  refused: {
+    text: "The Public Information Officer refused the information, citing {section}. Under section 19(5), the onus to prove that the denial was justified is on the Public Information Officer.",
+    cites: ["s19(5)"],
+  },
+  fee: {
+    text: "I was asked to pay a fee that I believe was wrongly demanded, and I ask for a review of the amount.",
+    cites: ["s7(3)"],
+  },
+  details: { text: "In my own words:" },
+  prayer: {
+    text: "I request that the information asked for in my application be provided.",
+  },
+  freeOfCharge: {
+    text: "As the time limit in section 7(1) was not met, I request that the information be provided free of charge.",
+    cites: ["s7(6)"],
+  },
+  // s19(1) proviso: "...may admit the appeal after the expiry of the period of
+  // thirty days if he or she is satisfied that the appellant was prevented by
+  // sufficient cause from filing the appeal in time."
+  late: {
+    text: "This appeal is filed after thirty days. I was prevented from filing it in time by: {reason}",
+    cites: ["s19(1)"],
+  },
+  encloseApplication: { text: "Enclosed: a copy of my application." },
+  encloseReply: { text: "Enclosed: a copy of the reply." },
+} satisfies Record<string, Template>;
+
+/** Grounds an appellant can pick; nothing else. */
+export const GROUNDS = ["no-reply", "incomplete", "refused", "fee"] as const;
+export type Ground = (typeof GROUNDS)[number];
+
+export const APPEAL_WARN = {
+  noGrounds: "Pick at least one ground for the appeal.",
+  noReplyWithReply:
+    "You entered a reply date and also chose “no reply within the time”. Check which is right.",
+} as const;
