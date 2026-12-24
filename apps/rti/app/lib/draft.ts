@@ -31,6 +31,8 @@ export interface Block {
     | "signature"
     | "notice";
   text: string;
+  /** List blocks only: one entry per question, which may contain line breaks. */
+  items?: string[];
   cites?: string[];
   rules?: Rule[];
 }
@@ -96,7 +98,8 @@ export function buildDraft(input: DraftInput): Draft {
     block("para", [T.opening]),
   ];
 
-  if (input.questions.length) blocks.push(block("list", input.questions));
+  if (input.questions.length)
+    blocks.push({ ...block("list", input.questions), items: input.questions });
   else warnings.push(WARN.noQuestions);
   input.questions.forEach((q, i) => {
     for (const g of GRIEVANCE)
@@ -167,14 +170,13 @@ export function buildDraft(input: DraftInput): Draft {
   return { blocks, warnings };
 }
 
-/** Dev-only plain text of a draft, for tests and the later PDF step. */
+/** Plain text of a draft: the preview and tests. */
 export function toPlainText(draft: Draft): string {
   return draft.blocks
     .map((b) =>
-      b.kind === "list"
-        ? b.text
-            .split("\n")
-            .map((q, i) => `${i + 1}. ${q}`)
+      b.items
+        ? b.items
+            .map((q, i) => `${i + 1}. ${q.replace(/\n/g, "\n   ")}`)
             .join("\n")
         : b.text,
     )
