@@ -9,4 +9,14 @@ export default defineConfig({
     tailwindcss(),
     reactRouter(),
   ],
+  // pdf.ts is imported lazily, so the dev server would only find these on the
+  // first "Download PDF", re-bundle them and reload the page mid-click (#44).
+  optimizeDeps: {
+    include: [
+      "pdf-lib",
+      "fontkit/core",
+      "fontkit/formats/WOFFFont",
+      "fontkit/shapers/IndicShaper",
+    ],
+  },
 });

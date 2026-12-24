@@ -1,17 +1,25 @@
-// A plain draft form (the final design comes with #14). Everything stays on
-// the device: inputs have no `name`, so even a form submit sends nothing; the
-// draft is saved to IndexedDB and the PDF is made in the browser.
-import { Button, Field, SkipLink, Toast } from "@civic/ui";
+// The draft: the questions on the right build the sheet on the left.
+// Everything stays on the device: inputs have no `name`, so even a form
+// submit sends nothing; the draft is saved to IndexedDB and the PDF is made in
+// the browser.
+import { Field, Toast } from "@civic/ui";
 import { useEffect, useMemo, useState } from "react";
-import { buildDraft, type DraftInput, toPlainText } from "../lib/draft";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { Note, Sheet, TextArea } from "../components/sheet";
+import { type Block, buildDraft, type DraftInput } from "../lib/draft";
 import * as store from "../lib/store";
+import { WARN } from "../lib/templates";
+import { t } from "../i18n/en";
 import type { Route } from "./+types/draft";
 
 export function meta(): Route.MetaDescriptors {
-  return [{ title: "Draft an RTI application · RTI Saathi" }];
+  return [
+    { title: `${t("draft.title")} | ${t("site.name")}` },
+    { name: "description", content: t("draft.description") },
+  ];
 }
 
-const today = () =>
+export const today = () =>
   new Date().toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
@@ -38,55 +46,87 @@ function forDraft(i: DraftInput): DraftInput {
   };
 }
 
-function save(name: string, blob: Blob) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+type Part = "applicant" | "authority" | "request" | "fee";
+
+/** Which question group built a block of the draft. */
+function partOf(b: Block): Part | undefined {
+  if (b.kind === "address")
+    return b.text.startsWith("From") ? "applicant" : "authority";
+  if (b.kind === "signature") return "applicant";
+  if (b.kind === "list") return "request";
+  if (b.kind !== "para") return undefined;
+  if (/^(Subject:|The information sought|I request )/.test(b.text))
+    return "request";
+  if (/fee|poverty|rupees/.test(b.text)) return "fee";
+  return undefined;
 }
 
-function TextArea({
-  label,
-  value,
-  onChange,
-  rows = 3,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  rows?: number;
-}) {
-  return (
-    <label className="ui-field">
-      <span>{label}</span>
-      <textarea
-        rows={rows}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    </label>
-  );
+/** Where each warning is shown: next to the question it is about. */
+function noteFor(w: string): Part | `q${number}` {
+  const q = /^Question (\d+) /.exec(w);
+  if (q) return `q${Number(q[1]) - 1}`;
+  if (w === WARN.state) return "authority";
+  if (w === WARN.bplNoRef) return "applicant";
+  if (w === WARN.bplMismatch) return "fee";
+  return "request";
 }
 
-/** The latest unfiled draft on this device, or a new one. */
-const latestDraft = async () =>
-  (await store.list()).find((c) => !c.filedOn) ?? store.newCase(empty());
+/** Opens ?id=, or a new draft for ?authority= / ?state=, or the latest one. */
+async function openDraft(
+  q: URLSearchParams,
+): Promise<{ record: store.Case; note?: string }> {
+  const id = q.get("id");
+  if (id) {
+    const found = await store.get(id);
+    return found
+      ? { record: found }
+      : { record: store.newCase(empty()), note: t("draft.notFound") };
+  }
+  const name = q.get("authority");
+  if (name || q.has("state"))
+    return {
+      record: store.newCase({
+        ...empty(),
+        authority: name
+          ? { name, ministry: q.get("ministry") ?? "" }
+          : { state: true },
+      }),
+    };
+  const latest = (await store.list()).find((c) => !c.filedOn);
+  return { record: latest ?? store.newCase(empty()) };
+}
 
 export default function DraftPage() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [record, setRecord] = useState<store.Case | null>(null);
   const [status, setStatus] = useState("");
+  const [active, setActive] = useState<Part>();
 
   useEffect(() => {
-    latestDraft().then(setRecord, () =>
-      setStatus("This browser cannot save drafts."),
+    // Cancelled when React runs the effect twice (development Strict Mode),
+    // so only one new draft is made.
+    let cancelled = false;
+    openDraft(params).then(
+      ({ record, note }) => {
+        if (cancelled) return;
+        setRecord(record);
+        if (note) setStatus(note);
+        // Reloads come back to this draft instead of starting another.
+        navigate(`/draft?id=${record.id}`, { replace: true });
+      },
+      () => setStatus(t("draft.cannotSave")),
     );
+    return () => {
+      cancelled = true;
+    };
+    // Opened once, from the address it was first opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Save as you type.
   useEffect(() => {
-    if (record) store.put(record).catch(() => setStatus("Could not save."));
+    if (record) store.put(record).catch(() => setStatus(t("draft.saveFailed")));
   }, [record]);
 
   const input = record?.input ?? empty();
@@ -103,89 +143,109 @@ export default function DraftPage() {
     });
   const applicant = (p: Partial<DraftInput["applicant"]>) =>
     set((i) => ({ ...i, applicant: { ...i.applicant, ...p } }));
+  const office = (p: Partial<{ name: string; ministry: string }>) =>
+    set((i) => ({
+      ...i,
+      authority: {
+        ...(i.authority as { name: string; ministry: string }),
+        ...p,
+      },
+    }));
 
   const draft = useMemo(() => buildDraft(forDraft(input)), [input]);
   const state = "state" in input.authority;
   const a = input.applicant;
+  const notes = (at: string) => draft.warnings.filter((w) => noteFor(w) === at);
 
-  async function downloadPdf() {
-    setStatus("Making the PDF…");
-    try {
-      const { draftToPdf } = await import("../lib/pdf");
-      const bytes = await draftToPdf(draft);
-      save(
-        "rti-application.pdf",
-        new Blob([bytes as BlobPart], { type: "application/pdf" }),
-      );
-      setStatus("PDF downloaded.");
-    } catch {
-      setStatus("Could not make the PDF. Check your connection and try again.");
-    }
-  }
+  const need = [
+    !a.name.trim() && t("draft.need.name"),
+    !a.address.trim() && t("draft.need.address"),
+    !state &&
+      !("state" in input.authority) &&
+      !input.authority.name.trim() &&
+      t("draft.need.office"),
+    !input.subject.trim() && t("draft.need.subject"),
+    !input.questions.some((q) => q.trim()) && t("draft.need.question"),
+    draft.warnings.some((w) => w !== WARN.state && w !== WARN.noQuestions) &&
+      t("draft.need.warnings"),
+  ].filter((x): x is string => !!x);
+  const complete = need.length === 0;
 
-  async function exportData() {
-    save(
-      "rti-saathi-backup.json",
-      new Blob([await store.exportAll()], { type: "application/json" }),
-    );
-    setStatus("Backup file downloaded.");
-  }
+  const own = [
+    a.name,
+    a.address,
+    a.phone ?? "",
+    a.email ?? "",
+    a.bplCertificateRef ?? "",
+    ...("state" in input.authority
+      ? []
+      : [input.authority.name, input.authority.ministry]),
+    input.subject,
+    ...input.questions,
+    input.period?.from ?? "",
+    input.period?.to ?? "",
+  ];
 
-  async function importData(file: File) {
-    try {
-      const n = await store.importAll(await file.text());
-      setRecord(await latestDraft());
-      setStatus(`Restored ${n} saved ${n === 1 ? "draft" : "drafts"}.`);
-    } catch (e) {
-      setStatus(e instanceof Error ? e.message : "Could not read that file.");
-    }
-  }
+  const group = (part: Part) => ({
+    onFocus: () => setActive(part),
+    "data-active": active === part,
+  });
 
   return (
-    <>
-      <SkipLink />
-      <main id="main" className="mx-auto grid max-w-3xl gap-8 p-6">
-        <header>
-          <h1 className="text-3xl font-bold">Draft an RTI application</h1>
-          <p className="mt-2">
-            Your draft is saved on this device only. Nothing you type is sent to
-            our server.
-          </p>
-        </header>
+    <main id="main" className="workbench">
+      <Sheet
+        draft={draft}
+        partOf={partOf}
+        active={active}
+        own={own}
+        ready={!!record}
+        complete={complete}
+        pdfName="rti-application.pdf"
+        onStatus={setStatus}
+      />
+
+      <div className="questions">
+        <h1 className="page__title">{t("draft.heading")}</h1>
+        <p className="page__lede">{t("draft.lede")}</p>
+        <noscript>
+          <p className="note">{t("noscript.device")}</p>
+        </noscript>
 
         <form
-          className="grid gap-6"
-          aria-label="RTI application"
+          className="questions__form"
+          aria-label={t("draft.formLabel")}
           onSubmit={(e) => e.preventDefault()}
         >
-          <fieldset className="grid gap-4">
-            <legend className="text-xl font-semibold">Your details</legend>
+          <fieldset className="group" {...group("applicant")}>
+            <legend>{t("draft.part.applicant")}</legend>
             <Field
-              label="Full name"
+              label={t("draft.name")}
               autoComplete="name"
               value={a.name}
               onChange={(e) => applicant({ name: e.target.value })}
             />
             <TextArea
-              label="Postal address"
+              label={t("draft.address")}
               value={a.address}
               onChange={(address) => applicant({ address })}
             />
-            <Field
-              label="Phone (optional)"
-              type="tel"
-              autoComplete="tel"
-              value={a.phone ?? ""}
-              onChange={(e) => applicant({ phone: e.target.value })}
-            />
-            <Field
-              label="Email (optional)"
-              type="email"
-              autoComplete="email"
-              value={a.email ?? ""}
-              onChange={(e) => applicant({ email: e.target.value })}
-            />
-            <label className="flex items-center gap-2">
+            <div className="group__pair">
+              <Field
+                label={t("draft.phone")}
+                type="tel"
+                autoComplete="tel"
+                value={a.phone ?? ""}
+                onChange={(e) => applicant({ phone: e.target.value })}
+              />
+              <Field
+                label={t("draft.email")}
+                type="email"
+                autoComplete="email"
+                value={a.email ?? ""}
+                onChange={(e) => applicant({ email: e.target.value })}
+              />
+            </div>
+            <label className="check">
               <input
                 type="checkbox"
                 checked={a.bpl}
@@ -201,22 +261,25 @@ export default function DraftPage() {
                   }))
                 }
               />
-              I am below the poverty line
+              {t("draft.bpl")}
             </label>
             {a.bpl && (
               <Field
-                label="Certificate reference"
+                label={t("draft.bplRef")}
                 value={a.bplCertificateRef ?? ""}
                 onChange={(e) =>
                   applicant({ bplCertificateRef: e.target.value })
                 }
               />
             )}
+            {notes("applicant").map((w) => (
+              <Note key={w}>{w}</Note>
+            ))}
           </fieldset>
 
-          <fieldset className="grid gap-4">
-            <legend className="text-xl font-semibold">Public authority</legend>
-            <label className="flex items-center gap-2">
+          <fieldset className="group" {...group("authority")}>
+            <legend>{t("draft.part.authority")}</legend>
+            <label className="check">
               <input
                 type="checkbox"
                 checked={state}
@@ -229,52 +292,42 @@ export default function DraftPage() {
                   }))
                 }
               />
-              It is a State Government office
+              {t("draft.state")}
             </label>
             {!("state" in input.authority) && (
               <>
                 <Field
-                  label="Office"
+                  label={t("draft.office")}
+                  hint={t("draft.officeHint")}
                   value={input.authority.name}
-                  onChange={(e) =>
-                    set((i) => ({
-                      ...i,
-                      authority: {
-                        ...(i.authority as { name: string; ministry: string }),
-                        name: e.target.value,
-                      },
-                    }))
-                  }
+                  onChange={(e) => office({ name: e.target.value })}
                 />
                 <Field
-                  label="Ministry or department"
+                  label={t("draft.ministry")}
                   value={input.authority.ministry}
-                  onChange={(e) =>
-                    set((i) => ({
-                      ...i,
-                      authority: {
-                        ...(i.authority as { name: string; ministry: string }),
-                        ministry: e.target.value,
-                      },
-                    }))
-                  }
+                  onChange={(e) => office({ ministry: e.target.value })}
                 />
               </>
             )}
+            {notes("authority").map((w) => (
+              <Note key={w}>{w}</Note>
+            ))}
           </fieldset>
 
-          <fieldset className="grid gap-4">
-            <legend className="text-xl font-semibold">Your request</legend>
+          <fieldset className="group" {...group("request")}>
+            <legend>{t("draft.part.request")}</legend>
             <Field
-              label="Subject"
+              label={t("draft.subject")}
+              hint={t("draft.subjectHint")}
               value={input.subject}
               onChange={(e) => set((i) => ({ ...i, subject: e.target.value }))}
             />
             {input.questions.map((q, n) => (
-              <div key={n} className="grid gap-2">
+              <div key={n} className="question">
                 <TextArea
-                  label={`Question ${n + 1}`}
+                  label={t("draft.question", { n: n + 1 })}
                   value={q}
+                  note={notes(`q${n}`).join(" ") || undefined}
                   onChange={(v) =>
                     set((i) => ({
                       ...i,
@@ -283,7 +336,9 @@ export default function DraftPage() {
                   }
                 />
                 {input.questions.length > 1 && (
-                  <Button
+                  <button
+                    type="button"
+                    className="text-button"
                     onClick={() =>
                       set((i) => ({
                         ...i,
@@ -291,22 +346,26 @@ export default function DraftPage() {
                       }))
                     }
                   >
-                    Remove question {n + 1}
-                  </Button>
+                    {t("draft.removeQuestion", { n: n + 1 })}
+                  </button>
                 )}
               </div>
             ))}
-            <Button
-              onClick={() =>
-                set((i) => ({ ...i, questions: [...i.questions, ""] }))
-              }
-            >
-              Add a question
-            </Button>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <button
+                type="button"
+                className="ui-button ui-button--secondary"
+                onClick={() =>
+                  set((i) => ({ ...i, questions: [...i.questions, ""] }))
+                }
+              >
+                {t("draft.addQuestion")}
+              </button>
+            </div>
+            <div className="group__pair">
               <Field
-                label="Period from (optional)"
-                hint="For example, 1 April 2025"
+                label={t("draft.periodFrom")}
+                hint={t("draft.periodFromHint")}
                 value={input.period?.from ?? ""}
                 onChange={(e) =>
                   set((i) => ({
@@ -316,8 +375,8 @@ export default function DraftPage() {
                 }
               />
               <Field
-                label="Period to (optional)"
-                hint="For example, 31 March 2026"
+                label={t("draft.periodTo")}
+                hint={t("draft.periodToHint")}
                 value={input.period?.to ?? ""}
                 onChange={(e) =>
                   set((i) => ({
@@ -328,7 +387,7 @@ export default function DraftPage() {
               />
             </div>
             <label className="ui-field">
-              <span>How you want the information</span>
+              <span>{t("draft.format")}</span>
               <select
                 value={input.format}
                 onChange={(e) =>
@@ -338,14 +397,29 @@ export default function DraftPage() {
                   }))
                 }
               >
-                <option value="copy">Copies</option>
-                <option value="inspection">Inspection</option>
-                <option value="electronic">Electronic form</option>
+                <option value="copy">{t("draft.format.copy")}</option>
+                <option value="inspection">
+                  {t("draft.format.inspection")}
+                </option>
+                <option value="electronic">
+                  {t("draft.format.electronic")}
+                </option>
               </select>
             </label>
-            {!a.bpl && !state && (
+            {notes("request").map((w) => (
+              <Note key={w}>{w}</Note>
+            ))}
+          </fieldset>
+
+          <fieldset className="group" {...group("fee")}>
+            <legend>{t("draft.part.fee")}</legend>
+            {a.bpl ? (
+              <p>{t("draft.feeNone")}</p>
+            ) : state ? (
+              <p>{t("draft.feeState")}</p>
+            ) : (
               <label className="ui-field">
-                <span>How you pay the fee</span>
+                <span>{t("draft.feeMode")}</span>
                 <select
                   value={input.feeMode}
                   onChange={(e) =>
@@ -355,69 +429,33 @@ export default function DraftPage() {
                     }))
                   }
                 >
-                  <option value="ipo">Indian Postal Order</option>
-                  <option value="dd">Demand draft</option>
-                  <option value="online">Paid online</option>
+                  <option value="ipo">{t("draft.fee.ipo")}</option>
+                  <option value="dd">{t("draft.fee.dd")}</option>
+                  <option value="online">{t("draft.fee.online")}</option>
                 </select>
               </label>
             )}
             <Field
-              label="Date"
+              label={t("draft.date")}
               value={input.date}
               onChange={(e) => set((i) => ({ ...i, date: e.target.value }))}
             />
+            {notes("fee").map((w) => (
+              <Note key={w}>{w}</Note>
+            ))}
           </fieldset>
         </form>
 
-        <section aria-labelledby="preview" className="grid gap-4">
-          <h2 id="preview" className="text-2xl font-semibold">
-            Preview
-          </h2>
-          {draft.warnings.length > 0 && (
-            <ul className="list-disc pl-6">
-              {draft.warnings.map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ul>
-          )}
-          <pre className="whitespace-pre-wrap rounded border p-4 font-[inherit]">
-            {toPlainText(draft)}
-          </pre>
-          <div className="flex flex-wrap gap-3">
-            <Button variant="primary" onClick={downloadPdf} disabled={!record}>
-              Download PDF
-            </Button>
-          </div>
-        </section>
-
-        <section aria-labelledby="move" className="grid gap-3">
-          <h2 id="move" className="text-xl font-semibold">
-            Move to another phone
-          </h2>
-          <p>
-            Save a backup file of all your drafts, then open it on the other
-            phone.
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={exportData} disabled={!record}>
-              Save backup file
-            </Button>
-            <label className="ui-field">
-              <span>Restore from a backup file</span>
-              <input
-                type="file"
-                accept="application/json,.json"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) importData(f);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-          </div>
-        </section>
-        <Toast>{status}</Toast>
-      </main>
-    </>
+        <p className="questions__status">
+          {complete
+            ? t("draft.stampNote")
+            : t("draft.toFinish", { list: need.join(", ") })}
+        </p>
+        <p>
+          {t("draft.next")} <Link to="/cases">{t("draft.nextLink")}</Link>.
+        </p>
+      </div>
+      <Toast>{status}</Toast>
+    </main>
   );
 }
