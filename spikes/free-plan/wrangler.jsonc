@@ -1,0 +1,20 @@
+// Throwaway spike for #3. Run with `npx wrangler dev --remote` only; never deploy.
+{
+  "name": "civic-free-plan-spike",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "civic-spike",
+      "database_id": "609b9dd3-698e-44dd-9edc-31fd2b3c9b37",
+    },
+  ],
+  "vectorize": [{ "binding": "VEC", "index_name": "civic-spike" }],
+  "durable_objects": {
+    "bindings": [{ "name": "ALARM", "class_name": "AlarmSpike" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AlarmSpike"] }],
+}
