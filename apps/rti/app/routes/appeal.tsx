@@ -9,11 +9,12 @@ import { caseDeadlines, daysUntil } from "../lib/case";
 import type { Block } from "../lib/draft";
 import * as store from "../lib/store";
 import { GROUNDS } from "../lib/templates";
-import { longDate, t } from "../i18n/en";
+import { libText, longDate, metaT, useLang, useT } from "../i18n/lang";
 import { today } from "./draft";
 import type { Route } from "./+types/appeal";
 
-export function meta(): Route.MetaDescriptors {
+export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
+  const t = metaT(matches);
   return [
     { title: `${t("appeal.title")} | ${t("site.name")}` },
     { name: "description", content: t("appeal.description") },
@@ -70,6 +71,8 @@ function fromCase(c: store.Case & { filedOn: string }): AppealInput {
 
 export default function AppealPage() {
   const { id = "" } = useParams();
+  const t = useT();
+  const lang = useLang();
   const [c, setC] = useState<store.Case | null | undefined>();
   const [status, setStatus] = useState("");
   const [active, setActive] = useState<Part>();
@@ -91,7 +94,7 @@ export default function AppealPage() {
 
   useEffect(() => {
     if (c) store.put(c).catch(() => setStatus(t("draft.saveFailed")));
-  }, [c]);
+  }, [c, t]);
 
   const input: AppealInput | undefined = c?.appeal;
   const set = (f: (i: AppealInput) => AppealInput) =>
@@ -185,6 +188,7 @@ export default function AppealPage() {
         </p>
         <h1 className="page__title">{t("appeal.heading")}</h1>
         <p className="page__lede">{t("appeal.lede")}</p>
+        {lang !== "en" && <p className="note">{t("lang.englishAppeal")}</p>}
         <noscript>
           <p className="note">{t("noscript.device")}</p>
         </noscript>
@@ -237,7 +241,7 @@ export default function AppealPage() {
             )}
             {missingSection && <Note>{t("appeal.needSection")}</Note>}
             {draft.warnings.map((w) => (
-              <Note key={w}>{w}</Note>
+              <Note key={w}>{libText(t, w)}</Note>
             ))}
             <TextArea
               label={t("appeal.details")}
@@ -247,7 +251,7 @@ export default function AppealPage() {
             {late && (
               <TextArea
                 label={t("appeal.late")}
-                hint={t("appeal.lateHint", { date: longDate(lastDay) })}
+                hint={t("appeal.lateHint", { date: longDate(lastDay, lang) })}
                 value={i.lateReason ?? ""}
                 onChange={(lateReason) => set((v) => ({ ...v, lateReason }))}
               />

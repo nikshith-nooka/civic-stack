@@ -1,8 +1,9 @@
 import { Link } from "react-router";
-import { t } from "../i18n/en";
+import { useT } from "../i18n/lang";
 
 /** "section 7(1)" linked to the Act's own text of that unit. */
 export function Cite({ id }: { id: string }) {
+  const t = useT();
   const n = id.replace(/^s/, "");
   return (
     <Link

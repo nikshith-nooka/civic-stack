@@ -139,17 +139,25 @@ export function parseReminder(
 
 // ponytail: per-isolate fixed window, so a client spread over many isolates
 // gets more; move to the Workers Rate Limiting binding if abuse shows up.
-const hits = new Map<string, { n: number; start: number }>();
-export function rateLimited(ip: string, now: number): boolean {
-  if (hits.size > 10_000) hits.clear();
-  const h = hits.get(ip);
-  if (!h || now - h.start >= RATE_WINDOW_MS) {
-    hits.set(ip, { n: 1, start: now });
-    return false;
-  }
-  return ++h.n > RATE_LIMIT;
+/** `limit` requests per IP per `windowMs`; also used by transcribe.ts. */
+export function fixedWindow(limit: number, windowMs: number) {
+  const hits = new Map<string, { n: number; start: number }>();
+  return {
+    limited(ip: string, now: number): boolean {
+      if (hits.size > 10_000) hits.clear();
+      const h = hits.get(ip);
+      if (!h || now - h.start >= windowMs) {
+        hits.set(ip, { n: 1, start: now });
+        return false;
+      }
+      return ++h.n > limit;
+    },
+    reset: () => hits.clear(),
+  };
 }
-export const resetRateLimit = () => hits.clear();
+const reminderLimit = fixedWindow(RATE_LIMIT, RATE_WINDOW_MS);
+export const rateLimited = reminderLimit.limited;
+export const resetRateLimit = reminderLimit.reset;
 
 function store(env: ReminderEnv) {
   if (env.REMINDER_BACKEND === "do") {

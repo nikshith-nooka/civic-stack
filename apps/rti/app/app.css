@@ -118,6 +118,19 @@
   --font-serif: "Noto Serif", "Noto Serif Fallback", serif;
 }
 
+/* Hindi and Telugu: the script's own Noto first, and no Bricolage (it has no
+   Indic letters, so headings would mix two typefaces). */
+html:lang(hi) {
+  --font-sans:
+    "Noto Sans Devanagari", "Noto Sans", "Noto Sans Fallback", sans-serif;
+  --font-display: var(--font-sans);
+}
+html:lang(te) {
+  --font-sans:
+    "Noto Sans Telugu", "Noto Sans", "Noto Sans Fallback", sans-serif;
+  --font-display: var(--font-sans);
+}
+
 /* The government file: palette from docs/PLAN.md section 6. */
 :root {
   color-scheme: light dark;
@@ -179,6 +192,16 @@
   }
   p {
     text-wrap: pretty;
+  }
+  /* Matras sit above and below the line: more room, no tightened tracking. */
+  :lang(hi) body,
+  :lang(te) body {
+    line-height: 1.7;
+  }
+  :lang(hi) :is(h1, h2, h3),
+  :lang(te) :is(h1, h2, h3) {
+    line-height: 1.45;
+    letter-spacing: normal;
   }
   a {
     color: var(--link);
@@ -279,6 +302,21 @@
     font-weight: 700;
     text-decoration: none;
   }
+  .lang-switch {
+    display: flex;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .lang-switch a {
+    display: block;
+    padding: 0.25rem 0;
+    color: inherit;
+  }
+  .lang-switch a[aria-current="true"] {
+    font-weight: 600;
+    text-decoration: none;
+  }
   .file-tab__nav {
     display: flex;
     flex-wrap: wrap;
@@ -349,6 +387,13 @@
     line-height: 0.98;
     letter-spacing: -0.025em;
   }
+  :lang(hi) .home__question,
+  :lang(te) .home__question {
+    max-width: 18ch;
+    font-size: clamp(2.25rem, 1.2rem + 5vw, 4.25rem);
+    line-height: 1.35;
+    letter-spacing: normal;
+  }
   .ask {
     display: grid;
     gap: 0.5rem;
@@ -378,6 +423,28 @@
     font-size: 1.125rem;
     line-height: 2.25rem;
     resize: vertical;
+  }
+  /* Speak: the recording button, its timer, and what happened. */
+  .speak {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+  }
+  .speak[data-recording="true"] .speak__button::before {
+    content: "";
+    display: inline-block;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-inline-end: 0.5rem;
+    border-radius: 50%;
+    background: var(--danger);
+  }
+  .speak__time {
+    font-variant-numeric: tabular-nums;
+  }
+  .speak__status:empty {
+    display: none;
   }
   .ask textarea[aria-invalid="true"] {
     border-color: var(--danger);
