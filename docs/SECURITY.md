@@ -28,12 +28,14 @@ Set by the Worker on every response it makes.
 | `X-Content-Type-Options` | `nosniff` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | `strict-origin-when-cross-origin` |
 | `Permissions-Policy` | `camera=(), microphone=(self), geolocation=(), payment=(), usb=()` | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` |
-| `Strict-Transport-Security` | Not set | Not set |
+| `Strict-Transport-Security` | `max-age=31536000` (#58) | `max-age=31536000` (#58) |
 
 - **Nonce:** 16 random bytes from `crypto.getRandomValues`, base64, new per response; passed to React Router through `AppLoadContext.nonce` (`apps/rti/app/nonce.ts`).
 - **RTI `style-src 'unsafe-inline'`:** the stylesheet is inlined into each page for first-paint speed (`Css` context in `apps/rti/app/nonce.ts`, #47). Scripts still need the nonce.
 - **Static assets:** `apps/rti/public/_headers` adds `nosniff`, `Referrer-Policy` and cache headers for `/assets/*` and `/fonts/*`. MedPrice has no `_headers` file. Whether the Worker's CSP also applies to static assets served by Cloudflare's asset handler is **NOT VERIFIED** (not deployed).
-- **Tests:** `e2e/rti-pages.spec.ts` ("headers are set") and `e2e/medprice.spec.ts` check headers, but against the dev server (see [QA_STRATEGY.md](QA_STRATEGY.md) §6).
+- **HSTS:** `max-age=31536000` without `includeSubDomains` or `preload`, set by each Worker (RTI and MedPrice in #58, the homepage in #59).
+- **Homepage (`apps/home/workers/app.ts`):** ships no JavaScript, so its CSP is `default-src 'none'; script-src 'none'; connect-src 'none'`, with `style-src`, `img-src` and `font-src` `'self'`, `base-uri 'none'`, `form-action 'none'` and `frame-ancestors 'none'`, plus the same `nosniff`, `Referrer-Policy`, `Permissions-Policy` and HSTS headers.
+- **Tests:** `e2e/prod-headers.spec.ts` checks these headers on the production builds of all three apps (`npm run e2e:prod`, CI job `e2e-prod`, #58 and #59). `e2e/rti-pages.spec.ts` and `e2e/medprice.spec.ts` also check them on the dev server.
 
 ---
 
@@ -133,7 +135,7 @@ Policy in practice: never log request bodies, audio, transcripts or draft conten
 |---|---|
 | Lockfile | `package-lock.json` committed; CI uses `npm ci` |
 | Secret scanning | GitGuardian GitHub app check on PRs |
-| Dependency vulnerability scanning | **None configured**: no Dependabot config in `.github/`, no `npm audit` step in `ci.yml` |
+| Dependency vulnerability scanning | `npm audit --omit=dev --audit-level=high` in the CI `node` job, and weekly Dependabot updates for npm and GitHub Actions (`.github/dependabot.yml`), both added in #58 |
 | Workflow permissions | `contents: read` (`ci.yml`) |
 | Third-party runtime requests | None: fonts self-hosted, no analytics, no CDN scripts (CSP `default-src 'self'`) |
 | Install scripts | `npm ci` warns that `workerd`'s postinstall needs approval (seen in this audit's `npm ci`) |
@@ -144,11 +146,9 @@ Policy in practice: never log request bodies, audio, transcripts or draft conten
 
 | Gap | Suggested fix |
 |---|---|
-| No HSTS header | Set `Strict-Transport-Security` in the Worker or at the zone after deploy |
 | Rate limits are per isolate | Workers Rate Limiting binding if abuse appears |
 | No rate limit on page routes (RTI `POST /`, MedPrice `?q=`) | Rely on CPU limits now; add if abuse appears |
 | Production CSP not exercised by e2e | Run a header check against the built Worker |
-| No dependency vulnerability scanning | Dependabot or `npm audit` in CI |
 | Edge behaviour (headers on static assets, logs content) | Check in the live sweep of #15 / #20 |
 | Backup JSON import trusts shape checks only | `importAll()` validates shape (`isCase`); content is the person's own file |
 | Workers AI data handling for audio | Read and record Cloudflare's terms before release |

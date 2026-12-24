@@ -51,6 +51,8 @@ Local re-run for this audit: `pytest -q` in a Python 3.11.15 venv → **26 passe
 | Server | `npm run dev -w @civic/<app> -- --port <port> --strictPort` (the **Vite dev server**, not the built Worker) |
 | Reuse server | Locally yes; in CI no (`reuseExistingServer: !process.env.CI`) |
 | Browser | Chromium only (`npx playwright install --with-deps chromium` in CI) |
+| Projects | `rti` (5174), `medprice` (5175), `home` (5176, runs only `home*.spec.ts`) |
+| Production builds | `playwright.prod.config.ts` builds each app and serves it with `vite preview` (RTI 4174, MedPrice 4175, home 4176); `e2e/prod-headers.spec.ts` checks the real response headers (CI job `e2e-prod`, #58, #59) |
 | Skips | Each spec skips the other app's project (`test.skip(info.project.name !== …)`); the screenshot block runs only with `SCREENSHOTS=1`. This is where the 109 skips come from |
 | AI in dev | `remoteBindings: false` in `apps/rti/vite.config.ts`; `/api/transcribe` is mocked in e2e |
 
@@ -88,7 +90,6 @@ What the repo does today (from #44 / #47), written down as the policy:
 |---|---|
 | Real devices (Android, iPhone) | Voice recording formats, push notifications, PDF download and IndexedDB behaviour differ on phones |
 | Safari and Firefox | CI runs Chromium only; iOS Safari `audio/mp4` is mocked in `rti-i18n.spec.ts`, not recorded |
-| Production build in e2e | e2e uses the dev server; MedPrice's production CSP (`style-src 'self'`) differs from dev |
 | Live-site smoke tests | Nothing deployed; #15 / #20 define a live sweep (routes, headers, console errors, deployed commit) |
 | Durable Object alarms on Cloudflare | Tested in Node with a stand-in; free-plan alarms NOT VERIFIED (`docs/free-plan-checks.md` §5) |
 | Workers AI in tests | Mocked; real Whisper only tried by hand (#48) |
