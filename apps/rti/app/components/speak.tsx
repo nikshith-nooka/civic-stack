@@ -34,6 +34,12 @@ export function Speak({
   const t = useT();
   const lang = useLang();
   const supported = useSyncExternalStore(never, canRecord, () => true);
+  // Disabled until hydrated: a click before then would do nothing.
+  const hydrated = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
   const [state, setState] = useState<"idle" | "recording" | "working">("idle");
   const [secs, setSecs] = useState(0);
   const [message, setMessage] = useState("");
@@ -124,7 +130,7 @@ export function Speak({
       <button
         type="button"
         className="ui-button ui-button--secondary speak__button"
-        disabled={state === "working"}
+        disabled={!hydrated || state === "working"}
         onClick={() => (recording ? recorder.current?.stop() : start())}
       >
         {label}
