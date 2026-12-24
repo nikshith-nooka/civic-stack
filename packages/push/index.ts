@@ -27,6 +27,9 @@ export type PushEnv = {
 /** How long to wait before retrying a push the service did not accept. */
 export const RETRY_MS = 60 * 60 * 1000;
 
+/** Failed sends before a reminder is dropped: hourly, so one day of retries. */
+export const MAX_ATTEMPTS = 24;
+
 /** True once the due time has been reached. */
 export function isDue(dueAt: Date, now: Date = new Date()): boolean {
   return now.getTime() >= dueAt.getTime();
@@ -37,6 +40,7 @@ type Row = {
   subscription: string;
   due_at: number;
   kind: ReminderKind;
+  attempts: number;
 };
 
 /**
@@ -53,8 +57,20 @@ export class Reminders extends DurableObject<PushEnv> {
       id TEXT PRIMARY KEY,
       subscription TEXT NOT NULL,
       due_at INTEGER NOT NULL,
-      kind TEXT NOT NULL
+      kind TEXT NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0
     )`);
+    // Tables made before the attempts column existed.
+    const { has } = this.sql
+      .exec<{ has: number }>(
+        "SELECT COUNT(*) AS has FROM pragma_table_info('reminders') WHERE name = 'attempts'",
+      )
+      .one();
+    if (!has) {
+      this.sql.exec(
+        "ALTER TABLE reminders ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0",
+      );
+    }
   }
 
   async schedule({ id, subscription, dueAt, kind }: Reminder): Promise<void> {
@@ -104,14 +120,17 @@ export class Reminders extends DurableObject<PushEnv> {
       } catch {
         // Network error: falls through to the retry below.
       }
-      // 2xx = delivered; 404/410 = the subscription is gone. Either way, done.
-      if ((status >= 200 && status < 300) || status === 404 || status === 410) {
+      // 2xx = delivered; 404/410 = the subscription is gone; or out of
+      // retries. Any of these: done.
+      const done =
+        (status >= 200 && status < 300) || status === 404 || status === 410;
+      if (done || row.attempts + 1 >= MAX_ATTEMPTS) {
         this.sql.exec("DELETE FROM reminders WHERE id = ?", row.id);
       } else {
-        // ponytail: fixed hourly retry, no attempt cap; add a counter if dead endpoints pile up.
         this.sql.exec(
-          "UPDATE reminders SET due_at = ? WHERE id = ?",
+          "UPDATE reminders SET due_at = ?, attempts = ? WHERE id = ?",
           now + RETRY_MS,
+          row.attempts + 1,
           row.id,
         );
       }
