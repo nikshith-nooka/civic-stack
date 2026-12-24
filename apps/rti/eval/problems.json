@@ -1,0 +1,355 @@
+{
+  "about": "Developer-written test set: 50 everyday problems written by the developer, each with the authority an RTI on it should go to (a name exactly as in data/public-authorities.json, or STATE for matters filed with a State Government's PIO). Not user data. Split alternately: tune only on 'dev'; 'heldout' is scored once.",
+  "problems": [
+    {
+      "id": 1,
+      "split": "dev",
+      "lang": "en",
+      "text": "My passport application has been pending for 3 months after police verification",
+      "answer": "MEA - Consular, Passport & Visa Division (CPV)"
+    },
+    {
+      "id": 2,
+      "split": "heldout",
+      "lang": "en",
+      "text": "PF withdrawal claim rejected without any reason",
+      "answer": "Employees Provident Fund Organisation"
+    },
+    {
+      "id": 3,
+      "split": "dev",
+      "lang": "en",
+      "text": "Income tax refund for last year not received yet",
+      "answer": "Central Board of Direct Taxes"
+    },
+    {
+      "id": 4,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Aadhaar update request stuck and mobile number not linked",
+      "answer": "Unique Identification Authority of India"
+    },
+    {
+      "id": 5,
+      "split": "dev",
+      "lang": "en",
+      "text": "IRCTC e-ticket cancelled but refund not credited",
+      "answer": "Indian Railway Catering & Tourism Corpn .Ltd."
+    },
+    {
+      "id": 6,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Railway recruitment Group D exam result and cut-off marks",
+      "answer": "Ministry of Railways"
+    },
+    {
+      "id": 7,
+      "split": "dev",
+      "lang": "en",
+      "text": "Speed post parcel lost, no reply from the post office",
+      "answer": "Department of Posts"
+    },
+    {
+      "id": 8,
+      "split": "heldout",
+      "lang": "en",
+      "text": "My father's central government pension not revised after the 7th pay commission",
+      "answer": "Central Pension Accounting Office"
+    },
+    {
+      "id": 9,
+      "split": "dev",
+      "lang": "en",
+      "text": "CBSE class 12 revaluation result not given",
+      "answer": "Central Board of Secondary Education"
+    },
+    {
+      "id": 10,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Admission to Central University of Kerala MA course, merit list not published",
+      "answer": "Central University of Kerala"
+    },
+    {
+      "id": 11,
+      "split": "dev",
+      "lang": "en",
+      "text": "Toll plaza charged my FASTag twice on the national highway",
+      "answer": "National Highways Authority of India (NHAI)"
+    },
+    {
+      "id": 12,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Punjab National Bank froze my savings account",
+      "answer": "Punjab National Bank"
+    },
+    {
+      "id": 13,
+      "split": "dev",
+      "lang": "en",
+      "text": "LPG subsidy not credited to my bank account for Indane cylinder",
+      "answer": "Indian Oil Corporation Limited (IOCL)"
+    },
+    {
+      "id": 14,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Minority pre-matric scholarship not received",
+      "answer": "Ministry of Minority Affairs"
+    },
+    {
+      "id": 15,
+      "split": "dev",
+      "lang": "en",
+      "text": "Ration card not issued six months after applying",
+      "answer": "STATE"
+    },
+    {
+      "id": 16,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Land record mutation pending at the tahsildar office",
+      "answer": "STATE"
+    },
+    {
+      "id": 17,
+      "split": "dev",
+      "lang": "en",
+      "text": "Birth certificate correction at the municipal corporation",
+      "answer": "STATE"
+    },
+    {
+      "id": 18,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Driving licence not delivered by the RTO",
+      "answer": "STATE"
+    },
+    {
+      "id": 19,
+      "split": "dev",
+      "lang": "en",
+      "text": "Electricity bill is too high and the discom is not responding",
+      "answer": "STATE"
+    },
+    {
+      "id": 20,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Delhi Police not registering my FIR",
+      "answer": "Delhi Police"
+    },
+    {
+      "id": 21,
+      "split": "dev",
+      "lang": "en",
+      "text": "Kendriya Vidyalaya admission lottery list for class 1",
+      "answer": "Kendriya Vidyalaya Sangathan"
+    },
+    {
+      "id": 22,
+      "split": "heldout",
+      "lang": "en",
+      "text": "NEET UG answer key challenge fee not refunded",
+      "answer": "National Testing Agency"
+    },
+    {
+      "id": 23,
+      "split": "dev",
+      "lang": "en",
+      "text": "SSC CGL marks and copy of my answer sheet",
+      "answer": "Staff Selection Commission - HQ"
+    },
+    {
+      "id": 24,
+      "split": "heldout",
+      "lang": "en",
+      "text": "UPSC civil services interview marks",
+      "answer": "Union Public Service Commission"
+    },
+    {
+      "id": 25,
+      "split": "dev",
+      "lang": "en",
+      "text": "ESIC medical reimbursement claim pending",
+      "answer": "Employees State Insurance Corporation"
+    },
+    {
+      "id": 26,
+      "split": "heldout",
+      "lang": "en",
+      "text": "CGHS card for a retired central government employee not issued",
+      "answer": "Department of Health & Family Welfare"
+    },
+    {
+      "id": 27,
+      "split": "dev",
+      "lang": "en",
+      "text": "Ex-serviceman defence pension wrongly calculated",
+      "answer": "Controller General of Defence Accounts (CGDA)"
+    },
+    {
+      "id": 28,
+      "split": "heldout",
+      "lang": "en",
+      "text": "BSNL landline disconnected in Andhra Pradesh though the bill was paid",
+      "answer": "BSNL ANDHRA PRADESH"
+    },
+    {
+      "id": 29,
+      "split": "dev",
+      "lang": "en",
+      "text": "Complaint about fake hallmark on gold jewellery",
+      "answer": "Bureau of Indian Standards(HQs)"
+    },
+    {
+      "id": 30,
+      "split": "heldout",
+      "lang": "en",
+      "text": "IGNOU degree certificate not received",
+      "answer": "Indira Gandhi National Open University (IGNOU)"
+    },
+    {
+      "id": 31,
+      "split": "dev",
+      "lang": "en",
+      "text": "Food Corporation of India recruitment exam result",
+      "answer": "Food Corporation of India"
+    },
+    {
+      "id": 32,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Old age pension of my mother stopped by the panchayat",
+      "answer": "STATE"
+    },
+    {
+      "id": 33,
+      "split": "dev",
+      "lang": "en",
+      "text": "MGNREGA wages not paid for two months",
+      "answer": "STATE"
+    },
+    {
+      "id": 34,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Teacher salary in a state government school is delayed",
+      "answer": "STATE"
+    },
+    {
+      "id": 35,
+      "split": "dev",
+      "lang": "en",
+      "text": "Voter ID card correction pending",
+      "answer": "STATE"
+    },
+    {
+      "id": 36,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Pothole on the road in front of my house not repaired by the municipality",
+      "answer": "STATE"
+    },
+    {
+      "id": 37,
+      "split": "dev",
+      "lang": "en",
+      "text": "Flight cancelled and the airline did not refund, what is the regulator doing",
+      "answer": "Director General of Civil Aviation"
+    },
+    {
+      "id": 38,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Overcharged for parking at a government airport",
+      "answer": "Airports Authority of India"
+    },
+    {
+      "id": 39,
+      "split": "dev",
+      "lang": "en",
+      "text": "Employee pension scheme (EPS) pension certificate not issued",
+      "answer": "Employees Provident Fund Organisation"
+    },
+    {
+      "id": 40,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Post office PPF account interest not credited",
+      "answer": "Department of Posts"
+    },
+    {
+      "id": 41,
+      "split": "dev",
+      "lang": "en",
+      "text": "State Bank of India education loan sanction delayed",
+      "answer": "SBI - Corporate Centre"
+    },
+    {
+      "id": 42,
+      "split": "heldout",
+      "lang": "en",
+      "text": "Insurance claim rejected by National Insurance Company",
+      "answer": "National Insurance Company Limited"
+    },
+    {
+      "id": 43,
+      "split": "dev",
+      "lang": "en",
+      "text": "University of Hyderabad PhD admission interview list",
+      "answer": "University of Hyderabad"
+    },
+    {
+      "id": 44,
+      "split": "heldout",
+      "lang": "hi",
+      "text": "मेरा पासपोर्ट अभी तक नहीं आया",
+      "answer": "MEA - Consular, Passport & Visa Division (CPV)"
+    },
+    {
+      "id": 45,
+      "split": "dev",
+      "lang": "hi",
+      "text": "राशन कार्ड में नाम जोड़ना है",
+      "answer": "STATE"
+    },
+    {
+      "id": 46,
+      "split": "heldout",
+      "lang": "hi",
+      "text": "पीएफ का पैसा नहीं मिला",
+      "answer": "Employees Provident Fund Organisation"
+    },
+    {
+      "id": 47,
+      "split": "dev",
+      "lang": "hi",
+      "text": "आयकर रिफंड नहीं आया",
+      "answer": "Central Board of Direct Taxes"
+    },
+    {
+      "id": 48,
+      "split": "heldout",
+      "lang": "te",
+      "text": "నా ఆధార్ కార్డు అప్‌డేట్ కాలేదు",
+      "answer": "Unique Identification Authority of India"
+    },
+    {
+      "id": 49,
+      "split": "dev",
+      "lang": "te",
+      "text": "భూమి పట్టా పాస్‌బుక్ రాలేదు",
+      "answer": "STATE"
+    },
+    {
+      "id": 50,
+      "split": "heldout",
+      "lang": "te",
+      "text": "రైల్వే టికెట్ రీఫండ్ రాలేదు",
+      "answer": "Indian Railway Catering & Tourism Corpn .Ltd."
+    }
+  ]
+}
