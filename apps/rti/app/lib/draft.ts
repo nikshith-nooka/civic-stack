@@ -51,11 +51,13 @@ function fill(t: Template, slots: Record<string, string>): string {
 }
 
 /** Lines of one block; cites and rules are the union of the templates used. */
-function block(kind: Block["kind"], lines: (Template | string)[]): Block {
-  const b: Block = {
-    kind,
-    text: lines.map((l) => (typeof l === "string" ? l : l.text)).join("\n"),
-  };
+export function block(
+  kind: Block["kind"],
+  lines: (Template | string)[],
+): Block {
+  const texts = lines.map((l) => (typeof l === "string" ? l : l.text));
+  const b: Block = { kind, text: texts.join("\n") };
+  if (kind === "list") b.items = texts;
   const ts = lines.filter((l): l is Template => typeof l !== "string");
   const cites = [...new Set(ts.flatMap((t) => t.cites ?? []))];
   const rules = [...new Set(ts.flatMap((t) => t.rules ?? []))];
@@ -65,7 +67,10 @@ function block(kind: Block["kind"], lines: (Template | string)[]): Block {
 }
 
 /** A template line whose slots are filled; keeps its cites. */
-const filled = (t: Template, slots: Record<string, string>): Template => ({
+export const filled = (
+  t: Template,
+  slots: Record<string, string>,
+): Template => ({
   ...t,
   text: fill(t, slots),
 });
@@ -98,8 +103,7 @@ export function buildDraft(input: DraftInput): Draft {
     block("para", [T.opening]),
   ];
 
-  if (input.questions.length)
-    blocks.push({ ...block("list", input.questions), items: input.questions });
+  if (input.questions.length) blocks.push(block("list", input.questions));
   else warnings.push(WARN.noQuestions);
   input.questions.forEach((q, i) => {
     for (const g of GRIEVANCE)
@@ -153,6 +157,11 @@ export function buildDraft(input: DraftInput): Draft {
     ]),
   );
 
+  return { blocks: withCitations(blocks), warnings };
+}
+
+/** Appends the citation block (every section and Rule used) and the notice. */
+export function withCitations(blocks: Block[]): Block[] {
   const ids = [...new Set(blocks.flatMap((b) => b.cites ?? []))];
   const rules = [...new Set(blocks.flatMap((b) => b.rules ?? []))];
   blocks.push({
@@ -167,7 +176,7 @@ export function buildDraft(input: DraftInput): Draft {
   });
   blocks.push(block("notice", [T.notice]));
 
-  return { blocks, warnings };
+  return blocks;
 }
 
 /** Plain text of a draft: the preview and tests. */

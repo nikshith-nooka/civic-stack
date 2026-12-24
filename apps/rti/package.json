@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@civic/push": "*",
     "@civic/search": "*",
     "@civic/ui": "*",
     "fontkit": "^3.1.1",
@@ -27,6 +28,7 @@
     "@types/react-dom": "^19.3.0",
     "fake-indexeddb": "^6.2.9",
     "pdfjs-dist": "^6.5.438",
+    "miniflare": "^5.20261217.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.5",
     "wrangler": "^4.177.0"
