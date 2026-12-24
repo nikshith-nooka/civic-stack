@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   isDue,
+  MAX_ATTEMPTS,
   RETRY_MS,
   Reminders,
   type PushEnv,
@@ -100,7 +101,7 @@ test("schedule sets the alarm to the earliest reminder; cancel moves or clears i
   expect(s.alarm()).toBeNull();
 });
 
-test("only id, subscription, due time and kind are stored", async () => {
+test("only id, subscription, due time, kind and attempts are stored", async () => {
   const s = fakeState();
   const r = new Reminders(s.state, env);
   const withExtras = {
@@ -110,7 +111,13 @@ test("only id, subscription, due time and kind are stored", async () => {
   } as Reminder;
   await r.schedule(withExtras);
   const [row] = s.db.prepare("SELECT * FROM reminders").all();
-  expect(Object.keys(row!)).toEqual(["id", "subscription", "due_at", "kind"]);
+  expect(Object.keys(row!)).toEqual([
+    "id",
+    "subscription",
+    "due_at",
+    "kind",
+    "attempts",
+  ]);
   expect(JSON.parse(row!.subscription as string)).toEqual(subscription);
 });
 
@@ -171,7 +178,65 @@ test("alarm drops gone subscriptions and retries failures an hour later", async 
 
   await r.alarm();
 
-  const rows = s.db.prepare("SELECT id, due_at FROM reminders").all();
-  expect(rows).toEqual([{ id: "flaky", due_at: 1_000_000 + RETRY_MS }]);
+  const rows = s.db.prepare("SELECT id, due_at, attempts FROM reminders").all();
+  expect(rows).toEqual([
+    { id: "flaky", due_at: 1_000_000 + RETRY_MS, attempts: 1 },
+  ]);
   expect(s.alarm()).toBe(1_000_000 + RETRY_MS);
+});
+
+/** Runs the alarm at each retry time, as the runtime would. */
+async function runAlarms(
+  s: ReturnType<typeof fakeState>,
+  r: Reminders,
+  n: number,
+) {
+  for (let i = 0; i < n; i++) {
+    vi.setSystemTime(s.alarm()!);
+    await r.alarm();
+  }
+}
+
+test("alarm drops a reminder after MAX_ATTEMPTS failed sends", async () => {
+  const s = fakeState();
+  const r = new Reminders(s.state, env);
+  const fetchMock = vi.fn(async () => new Response(null, { status: 503 }));
+  vi.stubGlobal("fetch", fetchMock);
+  await r.schedule(reminder("dead", 900_000));
+
+  await runAlarms(s, r, MAX_ATTEMPTS - 1);
+  expect(s.db.prepare("SELECT attempts FROM reminders").all()).toEqual([
+    { attempts: MAX_ATTEMPTS - 1 },
+  ]);
+
+  await runAlarms(s, r, 1);
+  expect(fetchMock).toHaveBeenCalledTimes(MAX_ATTEMPTS);
+  expect(s.db.prepare("SELECT * FROM reminders").all()).toEqual([]);
+  expect(s.alarm()).toBeNull();
+});
+
+test("a retry that succeeds removes the reminder", async () => {
+  const s = fakeState();
+  const r = new Reminders(s.state, env);
+  let status = 503;
+  vi.stubGlobal("fetch", async () => new Response(null, { status }));
+  await r.schedule(reminder("flaky", 900_000));
+  await runAlarms(s, r, 3);
+  status = 201;
+  await runAlarms(s, r, 1);
+  expect(s.db.prepare("SELECT * FROM reminders").all()).toEqual([]);
+  expect(s.alarm()).toBeNull();
+});
+
+test("a table from before the attempts column gets it added", async () => {
+  const s = fakeState();
+  s.db.exec(`CREATE TABLE reminders (
+    id TEXT PRIMARY KEY, subscription TEXT NOT NULL,
+    due_at INTEGER NOT NULL, kind TEXT NOT NULL)`);
+  s.db.exec("INSERT INTO reminders VALUES ('old', '{}', 1, 'rti-reply-due')");
+  new Reminders(s.state, env);
+  new Reminders(s.state, env); // second start: no duplicate ALTER
+  expect(s.db.prepare("SELECT id, attempts FROM reminders").all()).toEqual([
+    { id: "old", attempts: 0 },
+  ]);
 });
