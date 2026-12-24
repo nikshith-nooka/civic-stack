@@ -1,5 +1,7 @@
 // Drafts and filed cases, kept in IndexedDB on the device. Nothing here talks
 // to the server; export/import moves the data between phones as a JSON file.
+import type { AppealInput } from "./appeal";
+import type { FiledVia } from "./deadlines";
 import type { DraftInput } from "./draft";
 
 export interface Case {
@@ -7,8 +9,15 @@ export interface Case {
   createdAt: string; // ISO time
   updatedAt: string;
   input: DraftInput;
-  /** The date the application was sent; unset while it is a draft. */
+  /** India date ("YYYY-MM-DD") the application was sent; unset while a draft. */
   filedOn?: string;
+  filedVia?: FiledVia;
+  /** India date the reply came. */
+  replyOn?: string;
+  /** Ids of reminders set on the server, to cancel them later. */
+  reminders?: string[];
+  /** The first appeal being written for this case. */
+  appeal?: AppealInput;
   authority: DraftInput["authority"];
 }
 

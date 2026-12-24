@@ -175,7 +175,7 @@ const STOPWORDS = new Set(
   ),
 );
 
-function words(text: string): string[] {
+export function words(text: string): string[] {
   return (clean(text).match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).filter(
     (w) => !STOPWORDS.has(w),
   );

@@ -3,7 +3,6 @@ import {
   Button,
   Dialog,
   Field,
-  SkipLink,
   startViewTransition,
   Toast,
   VisuallyHidden,
@@ -26,7 +25,6 @@ export default function UiDemo() {
 
   return (
     <>
-      <SkipLink />
       <main id="main" className="mx-auto grid max-w-3xl gap-10 p-6">
         <header className="grid gap-2">
           <h1 className="text-4xl">RTI Saathi primitives</h1>
