@@ -76,7 +76,7 @@ civic-stack/
 | Durable Objects | SQLite-backed only; 100 k requests/day | Reminders |
 | Cron Triggers | 5 per account | Weekly data checks |
 
-**NOT VERIFIED yet** (checked in #3): D1 FTS5 support, Durable Object alarms on the free plan, and whether any of these need a payment method on file.
+Checked in #3, see [free-plan-checks.md](free-plan-checks.md): D1 FTS5, Vectorize + bge-m3, the reranker and Whisper turbo all work on the free plan with no payment method asked for. Durable Object alarms work locally but are **NOT VERIFIED** on the free plan (`wrangler dev --remote` no longer supports Durable Objects); fallback is a Cron Trigger.
 
 ---
 

@@ -1,0 +1,10 @@
+{
+  "name": "free-plan-spike",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway checks for #3. Not a workspace, not in turbo or CI, never deployed.",
+  "scripts": {
+    "dev:remote": "wrangler dev --remote",
+    "dev:local": "wrangler dev"
+  }
+}
