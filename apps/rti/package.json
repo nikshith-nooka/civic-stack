@@ -6,9 +6,11 @@
     "build": "react-router build",
     "dev": "react-router dev",
     "typecheck": "wrangler types && react-router typegen && tsc",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@civic/search": "*",
     "@civic/ui": "*",
     "isbot": "^5.2.6",
     "react": "^19.3.1",
