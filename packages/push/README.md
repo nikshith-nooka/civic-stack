@@ -2,7 +2,7 @@
 
 Web Push (VAPID, RFC 8291 `aes128gcm` + RFC 8292) and a SQLite-backed Durable Object, `Reminders`, that sends a push when a reminder falls due.
 
-The server keeps only `{ id, push subscription, due_at, kind }`. No names and no RTI content: the push payload is `{ id, kind }`, and the service worker on the phone picks the words to show.
+The server keeps only `{ id, push subscription, due_at, kind, attempts }`. No names and no RTI content: the push payload is `{ id, kind }`, and the service worker on the phone picks the words to show.
 
 Push encryption and VAPID signing use [`@block65/webcrypto-web-push`](https://github.com/block65/webcrypto-web-push) (MIT, WebCrypto only, so it runs on Workers).
 
@@ -12,7 +12,8 @@ Push encryption and VAPID signing use [`@block65/webcrypto-web-push`](https://gi
 await stub.schedule({ id, subscription, dueAt, kind }); // replaces a reminder with the same id
 await stub.cancel(id);
 // alarm() runs at the earliest due_at: sends due pushes, drops 404/410 subscriptions,
-// retries other failures an hour later, then sets the next alarm.
+// retries other failures hourly up to MAX_ATTEMPTS (24, one day) then drops them,
+// then sets the next alarm.
 ```
 
 ## Keys
