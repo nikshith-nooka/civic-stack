@@ -208,3 +208,11 @@ test("toPlainText numbers the questions", () => {
   expect(text).toContain(`2. ${base.questions[1]}`);
   console.log(text);
 });
+
+test("a question with a line break stays one numbered item", () => {
+  const text = toPlainText(
+    buildDraft({ ...base, questions: ["First line\nsecond line", "Next"] }),
+  );
+  expect(text).toContain("1. First line\n   second line\n2. Next");
+  expect(text).not.toContain("3. ");
+});

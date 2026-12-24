@@ -31,6 +31,8 @@ export interface Block {
     | "signature"
     | "notice";
   text: string;
+  /** List blocks only: one entry per question, which may contain line breaks. */
+  items?: string[];
   cites?: string[];
   rules?: Rule[];
 }
@@ -53,10 +55,9 @@ export function block(
   kind: Block["kind"],
   lines: (Template | string)[],
 ): Block {
-  const b: Block = {
-    kind,
-    text: lines.map((l) => (typeof l === "string" ? l : l.text)).join("\n"),
-  };
+  const texts = lines.map((l) => (typeof l === "string" ? l : l.text));
+  const b: Block = { kind, text: texts.join("\n") };
+  if (kind === "list") b.items = texts;
   const ts = lines.filter((l): l is Template => typeof l !== "string");
   const cites = [...new Set(ts.flatMap((t) => t.cites ?? []))];
   const rules = [...new Set(ts.flatMap((t) => t.rules ?? []))];
@@ -178,14 +179,13 @@ export function withCitations(blocks: Block[]): Block[] {
   return blocks;
 }
 
-/** Dev-only plain text of a draft, for tests and the later PDF step. */
+/** Plain text of a draft: the preview and tests. */
 export function toPlainText(draft: Draft): string {
   return draft.blocks
     .map((b) =>
-      b.kind === "list"
-        ? b.text
-            .split("\n")
-            .map((q, i) => `${i + 1}. ${q}`)
+      b.items
+        ? b.items
+            .map((q, i) => `${i + 1}. ${q.replace(/\n/g, "\n   ")}`)
             .join("\n")
         : b.text,
     )
