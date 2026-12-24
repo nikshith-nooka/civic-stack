@@ -1,0 +1,174 @@
+# civic-stack build plan
+
+Two civic tools for everyday use, built on Cloudflare's free tier:
+
+- **RTI Saathi** (`rti.nikshith.cv`) drafts a Right to Information application, makes the PDF on your phone and reminds you of every deadline.
+- **MedPrice** (`medprice.nikshith.cv`) finds the generic Jan Aushadhi medicine for what is printed on your strip.
+
+A third app, **MP Tracker**, is paused until its data is available (#21).
+
+Neither app is an official government site, and every page says so.
+
+Written 2026-12-24.
+
+---
+
+## 1. Rules for this repo
+
+| Rule | What it means here |
+|---|---|
+| Every change reaches `main` through a pull request | Issue → branch `fix/<n>-<name>` → PR "Fixes #n" → CI green → squash-merge → branch deleted |
+| Deploys only from `main`, only with the owner's OK | Before/after screenshots first |
+| No deletions without a yes | Any deleted file or feature is listed in the PR and waits for the owner |
+| Free tier only | Anything that needs a card or a paid plan stops and gets a free alternative |
+| No secrets in git | Only `wrangler secret put` |
+| No fake data, no made-up numbers | Every metric comes from a run that is shown; anything not checked is marked **NOT VERIFIED** |
+| No personal data on the server | RTI drafts and medicine lists stay on the device; the server keeps only a push subscription and a due date |
+| No model writes legal text | RTI drafts are templates plus quoted sections of the Act |
+
+---
+
+## 2. Repo layout
+
+```
+civic-stack/
+  apps/
+    rti/          RTI Saathi: React Router v7 on a Worker
+    medprice/     MedPrice: React Router v7 on a Worker
+  packages/
+    ui/           shared primitives, fonts, motion helpers (each app sets its own tokens)
+    search/       hybrid search: D1 FTS5 + Vectorize + reranker
+    ingest/       Python: government PDFs → versioned JSON with row-count checks
+    push/         Web Push + Durable Object reminders
+  data/           ingested JSON, each file with source URL, fetch date and PDF SHA-256
+  docs/           this plan, sources.md, free-plan-checks.md
+```
+
+---
+
+## 3. Tech stack
+
+| Layer | Choice | Why this one |
+|---|---|---|
+| Monorepo | npm workspaces + Turborepo | Shared packages, cached builds, CI rebuilds only what changed. npm is already installed; pnpm is not. |
+| Language | TypeScript strict; Python 3.11 for ingest | Type errors caught in CI; Python has the best PDF table tools |
+| Web | React Router v7 (framework mode) on Cloudflare Workers | Server rendering at the edge: fast first paint, works without JS for reading |
+| API | Hono inside the same Worker | Small, typed routes |
+| Database | Cloudflare D1 + Drizzle ORM | SQLite with FTS5 for keyword search; schema and migrations in code |
+| Meaning search | Vectorize + `@cf/baai/bge-m3` | Multilingual embeddings, so Hindi and Telugu queries match English text |
+| Reranking | `@cf/baai/bge-reranker-base` | Re-orders the top 20 hits by relevance |
+| Voice | `@cf/openai/whisper-large-v3-turbo` | Speak instead of type |
+| Reminders | Durable Objects (SQLite) with alarms + Web Push (VAPID) | Exact-time notifications without a server running all day |
+| Offline | Service worker + IndexedDB, installable PWA | Works with weak signal; personal data stays on the phone |
+| PDF | `pdf-lib` in the browser | The application PDF is made on the device |
+| UI | Tailwind CSS v4, Motion, View Transitions API, CSS scroll-driven animation | The same level of finish as the GovMed and GovReason redesigns |
+| Tests | Vitest, Playwright, axe-core, Lighthouse CI | Unit, end-to-end, accessibility and speed checks on every PR |
+| Data refresh | GitHub Actions (weekly) | Re-runs ingest and fails if the row count changes unexpectedly |
+
+### Free-plan budget (from Cloudflare's docs, read 2026-12-23)
+
+| Product | Free allowance | Our expected use |
+|---|---|---|
+| Workers | 100,000 requests/day, 10 ms CPU per request | Well under, for a student project |
+| D1 | 5 M rows read/day, 100 k written/day, 500 MB per database | RTI Act ≈ hundreds of rows; medicines 2,110 rows |
+| Vectorize | 5 M stored dimensions, 30 M queried dimensions/month | bge-m3 is 1,024 dims → ≈ 4,800 vectors stored, ≈ 29,000 searches/month |
+| Workers AI | 10,000 neurons/day | bge-m3 1,075 neurons per million tokens; reranker 283; Whisper turbo ≈ 47 per audio minute |
+| Durable Objects | SQLite-backed only; 100 k requests/day | Reminders |
+| Cron Triggers | 5 per account | Weekly data checks |
+
+**NOT VERIFIED yet** (checked in #3): D1 FTS5 support, Durable Object alarms on the free plan, and whether any of these need a payment method on file.
+
+---
+
+## 4. Data sources and licence status
+
+| Source | Used by | What we know | Status |
+|---|---|---|---|
+| PIB annexure: list of 2,110 generic medicines under PMBJP till 31.12.2025 | MedPrice | 97-page PDF; drug code, generic name, unit size; **no prices**. 2,108 of 2,110 rows parse with a first pass. | Content VERIFIED; PIB reuse terms NOT VERIFIED (#7) |
+| pmbi.co.in Product & MRP list | MedPrice (prices) | 2,453 products. Copyright page: may be reproduced "after taking proper permission by sending a mail to us". | Prices **not shown** until permission is granted |
+| NPPA ceiling prices | MedPrice (later) | 935 formulations as on 1.12.2025 (PIB). nppaindia.nic.in did not respond on 2026-12-23. | NOT VERIFIED |
+| rtionline.gov.in | RTI Saathi | 2,930 central public authorities. Policy: may be reproduced free of charge without specific permission, with the source acknowledged; no framing. | VERIFIED |
+| RTI Act 2005 (DoPT / India Code) | RTI Saathi | Both sites respond; text and reuse terms still to be read. | NOT VERIFIED (#7) |
+| RTI Rules 2012 | RTI Saathi | Fee, BPL exemption, timelines to be read from the Rules text. | NOT VERIFIED (#7) |
+| Telangana State Information Commission | RTI Saathi (later) | Site did not respond on 2026-12-23. | NOT VERIFIED; state RTI is out of scope for v1 |
+| TCPD-IPD (Lok Sabha Question Hour, 1999–2019) | MP Tracker | Sites did not respond; licence unconfirmed. | Paused (#21) |
+
+The full table with verbatim quotes lives in `docs/sources.md` (#7).
+
+---
+
+## 5. Order of work
+
+```
+A  Foundation             #2 → (#3, #4, #5, #6, #7 in parallel)
+B  RTI Saathi             #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 (deploy)
+C  MedPrice               #16 → #17 → #18 → #19 → #20 (deploy)
+D  MP Tracker             #21, paused
+```
+
+B and C start once #2 is merged and run in parallel. B needs #5, #6 and #7 before #9, #12 and #8 respectively; C needs #4 before #16 and #5 before #17.
+
+| Step | Issues | Estimate |
+|---|---|---|
+| A: Foundation | #2–#7 | 3–4 days |
+| B: RTI Saathi | #8–#14 | ≈ 1.5 weeks, alongside C |
+| C: MedPrice without prices | #16–#19 | ≈ 1 week, alongside B |
+| Live checks, screenshots, owner's OK, deploy | #15, #20 | 1–2 days |
+
+---
+
+## 6. Design direction
+
+Each app has its own identity, built from the objects of its world. Both share `packages/ui` primitives, focus styles and motion rules, but nothing else.
+
+### RTI Saathi: the government file
+
+The subject is a paper application moving through a government office. The look comes from that office: the khaki file board, royal-blue fountain-pen ink, the violet rubber stamp and red tape.
+
+| Token | Hex | Role |
+|---|---|---|
+| Paper | `#FBFBF8` | Page background |
+| File board | `#CDB891` | Folder edges, tabs, the case sidebar |
+| Royal ink | `#1F3A93` | Text links, the applicant's own words in the draft |
+| Stamp violet | `#5B2A86` | The "ready to file" stamp and primary actions |
+| Red tape | `#B3261E` | Deadlines and overdue states only |
+| Carbon | `#1B1B1F` | Body text |
+
+- **Type:** a grotesque display face with character (Bricolage Grotesque, OFL) for headings; Noto Sans, Noto Sans Devanagari and Noto Sans Telugu for body text, so all three languages share one rhythm; Noto Serif only for quoted sections of the Act, so the law reads differently from the app.
+- **Layout:** the draft is a sheet of paper on the left, with the questions that build it on the right; on a phone the sheet slides up from the bottom. Each part of the draft highlights as its question is answered.
+- **Signature moment:** when the draft is complete, a violet stamp lands on the sheet with a slight press and ink spread. Reduced motion shows the stamp without the press.
+- **Deadline view:** a tear-off desk calendar counting down the 30 days; overdue days turn red-tape red.
+
+### MedPrice: the blister strip
+
+The subject is the medicine strip in your hand: foil, a printed composition, and an MRP you can't judge.
+
+| Token | Hex | Role |
+|---|---|---|
+| White | `#FFFFFF` | Page |
+| Foil | `#D9DDE3` | Cards that read as blister foil, with a subtle sheen on hover |
+| Ink navy | `#14213D` | Text |
+| Generic green | `#0F7B4F` | Jan Aushadhi availability, primary action |
+| MRP red | `#C0392B` | Struck-through brand prices (once prices are allowed) |
+
+- **Type:** Schibsted Grotesk with tabular numerals for strengths and prices; the composition is set the way it is printed on a strip, so people recognise it.
+- **Layout:** one search box asking "What's printed on your strip?"; results are blister "pockets" in a grid, one per strength and form, so "same salt, other strengths" is visible at a glance.
+- **Signature moment:** choosing a result pops it out of its blister pocket into the detail view (View Transitions). Reduced motion uses a cross-fade.
+
+### Shared quality floor
+
+- Mobile first, tested at 390 px and 1280 px, light and dark.
+- Visible keyboard focus, skip link, `prefers-reduced-motion` respected everywhere.
+- Lighthouse mobile ≥ 95 performance and 100 accessibility on every route, measured three times; axe 0 violations.
+- Self-hosted OFL fonts, preloaded, metric-matched fallbacks (no layout shift).
+- Strict CSP with no inline scripts that lack a hash.
+
+---
+
+## 7. Definition of done for each PR
+
+- [ ] Fixes exactly one issue, and the PR says which
+- [ ] CI green: typecheck, lint, unit, e2e, axe, Lighthouse where a page changed
+- [ ] Evidence in the PR: commands and their real output, screenshots for UI changes
+- [ ] No secrets, no deletions without a listed yes, no new paid service
+- [ ] Squash-merged by the reviewer, branch deleted
