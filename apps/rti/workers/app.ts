@@ -1,5 +1,7 @@
 import { createRequestHandler } from "react-router";
+import { langCookie } from "../app/i18n/lang";
 import { handleReminders, type ReminderEnv, sendDue } from "./reminders";
+import { handleTranscribe } from "./transcribe";
 
 export { Reminders } from "@civic/push";
 
@@ -45,7 +47,7 @@ export function secure(res: Response, nonce: string): Response {
   h.set("Referrer-Policy", "strict-origin-when-cross-origin");
   h.set(
     "Permissions-Policy",
-    "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    "camera=(), microphone=(self), geolocation=(), payment=(), usb=()",
   );
   return out;
 }
@@ -55,10 +57,17 @@ export default {
     const nonce = btoa(
       String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))),
     );
-    const res = new URL(request.url).pathname.startsWith("/api/reminders")
+    const url = new URL(request.url);
+    const res = url.pathname.startsWith("/api/reminders")
       ? await handleReminders(request, reminderEnv(env))
-      : await requestHandler(request, { cloudflare: { env, ctx }, nonce });
-    return secure(res, nonce);
+      : url.pathname === "/api/transcribe"
+        ? await handleTranscribe(request, env)
+        : await requestHandler(request, { cloudflare: { env, ctx }, nonce });
+    const out = secure(res, nonce);
+    // ?lang= from the language links: remember it for the next pages.
+    const cookie = langCookie(url);
+    if (cookie) out.headers.append("Set-Cookie", cookie);
+    return out;
   },
   async scheduled(_controller, env, ctx) {
     ctx.waitUntil(sendDue(reminderEnv(env)));

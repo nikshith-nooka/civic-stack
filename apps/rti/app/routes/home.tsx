@@ -1,12 +1,15 @@
+import { useRef } from "react";
 import { Form, Link, useNavigation } from "react-router";
 import { Button } from "@civic/ui";
 import { ACKNOWLEDGEMENT } from "../lib/authority";
 import { suggest } from "../lib/authority.server";
 import { Cite } from "../components/cite";
-import { t } from "../i18n/en";
+import { appendText, Speak } from "../components/speak";
+import { libText, metaT, useT } from "../i18n/lang";
 import type { Route } from "./+types/home";
 
-export function meta(): Route.MetaDescriptors {
+export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
+  const t = metaT(matches);
   return [
     { title: t("home.title") },
     { name: "description", content: t("site.description") },
@@ -27,7 +30,9 @@ const draftLink = (name: string, ministry: string) =>
   `/draft?${new URLSearchParams({ authority: name, ministry })}`;
 
 export default function Home({ actionData }: Route.ComponentProps) {
+  const t = useT();
   const busy = useNavigation().state === "submitting";
+  const problem = useRef<HTMLTextAreaElement>(null);
   const found = actionData && "found" in actionData ? actionData.found : null;
   const [first, ...rest] = found ?? [];
 
@@ -44,6 +49,7 @@ export default function Home({ actionData }: Route.ComponentProps) {
           {t("home.problemHint")}
         </p>
         <textarea
+          ref={problem}
           id="problem"
           name="problem"
           rows={3}
@@ -54,6 +60,14 @@ export default function Home({ actionData }: Route.ComponentProps) {
           }
           aria-describedby="problem-hint problem-privacy"
           aria-invalid={actionData && "empty" in actionData ? true : undefined}
+        />
+        <Speak
+          field={t("home.problem")}
+          onText={(said) => {
+            const box = problem.current!;
+            box.value = appendText(box.value, said).slice(0, 1000);
+            box.focus();
+          }}
         />
         <div className="ask__row">
           <Button type="submit" variant="primary" disabled={busy}>
@@ -83,7 +97,7 @@ export default function Home({ actionData }: Route.ComponentProps) {
             ) : first.kind === "state" ? (
               <>
                 <h2 id="slip-heading" className="slip__lead">
-                  {first.message}
+                  {libText(t, first.message)}
                 </h2>
                 <Link
                   to="/draft?state=1"

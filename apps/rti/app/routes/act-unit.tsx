@@ -1,6 +1,6 @@
 import { data, Link } from "react-router";
 import { act, getUnit } from "../lib/act";
-import { t } from "../i18n/en";
+import { metaT, useT } from "../i18n/lang";
 import type { Route } from "./+types/act-unit";
 
 export function loader({ params }: Route.LoaderArgs) {
@@ -15,7 +15,11 @@ export function loader({ params }: Route.LoaderArgs) {
   };
 }
 
-export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
+export function meta({
+  loaderData,
+  matches,
+}: Route.MetaArgs): Route.MetaDescriptors {
+  const t = metaT(matches);
   if (!loaderData) return [{ title: t("notFound.title") }];
   const { unit } = loaderData;
   return [
@@ -27,6 +31,7 @@ export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
 const href = (id: string) => `/act/${encodeURIComponent(id)}`;
 
 export default function ActUnit({ loaderData }: Route.ComponentProps) {
+  const t = useT();
   const { unit, prev, next, source } = loaderData;
   return (
     <main id="main" className="page page--narrow">

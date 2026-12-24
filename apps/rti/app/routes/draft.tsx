@@ -6,13 +6,15 @@ import { Field, Toast } from "@civic/ui";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Note, Sheet, TextArea } from "../components/sheet";
+import { appendText, Speak } from "../components/speak";
 import { type Block, buildDraft, type DraftInput } from "../lib/draft";
 import * as store from "../lib/store";
 import { WARN } from "../lib/templates";
-import { t } from "../i18n/en";
+import { type Key, libText, metaT, useLang, useT } from "../i18n/lang";
 import type { Route } from "./+types/draft";
 
-export function meta(): Route.MetaDescriptors {
+export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
+  const t = metaT(matches);
   return [
     { title: `${t("draft.title")} | ${t("site.name")}` },
     { name: "description", content: t("draft.description") },
@@ -74,13 +76,13 @@ function noteFor(w: string): Part | `q${number}` {
 /** Opens ?id=, or a new draft for ?authority= / ?state=, or the latest one. */
 async function openDraft(
   q: URLSearchParams,
-): Promise<{ record: store.Case; note?: string }> {
+): Promise<{ record: store.Case; note?: Key }> {
   const id = q.get("id");
   if (id) {
     const found = await store.get(id);
     return found
       ? { record: found }
-      : { record: store.newCase(empty()), note: t("draft.notFound") };
+      : { record: store.newCase(empty()), note: "draft.notFound" };
   }
   const name = q.get("authority");
   if (name || q.has("state"))
@@ -98,6 +100,8 @@ async function openDraft(
 
 export default function DraftPage() {
   const [params] = useSearchParams();
+  const t = useT();
+  const lang = useLang();
   const navigate = useNavigate();
   const [record, setRecord] = useState<store.Case | null>(null);
   const [status, setStatus] = useState("");
@@ -111,7 +115,7 @@ export default function DraftPage() {
       ({ record, note }) => {
         if (cancelled) return;
         setRecord(record);
-        if (note) setStatus(note);
+        if (note) setStatus(t(note));
         // Reloads come back to this draft instead of starting another.
         navigate(`/draft?id=${record.id}`, { replace: true });
       },
@@ -127,7 +131,7 @@ export default function DraftPage() {
   // Save as you type.
   useEffect(() => {
     if (record) store.put(record).catch(() => setStatus(t("draft.saveFailed")));
-  }, [record]);
+  }, [record, t]);
 
   const input = record?.input ?? empty();
   const set = (f: (i: DraftInput) => DraftInput) =>
@@ -207,6 +211,7 @@ export default function DraftPage() {
       <div className="questions">
         <h1 className="page__title">{t("draft.heading")}</h1>
         <p className="page__lede">{t("draft.lede")}</p>
+        {lang !== "en" && <p className="note">{t("lang.englishDraft")}</p>}
         <noscript>
           <p className="note">{t("noscript.device")}</p>
         </noscript>
@@ -273,7 +278,7 @@ export default function DraftPage() {
               />
             )}
             {notes("applicant").map((w) => (
-              <Note key={w}>{w}</Note>
+              <Note key={w}>{libText(t, w)}</Note>
             ))}
           </fieldset>
 
@@ -310,7 +315,7 @@ export default function DraftPage() {
               </>
             )}
             {notes("authority").map((w) => (
-              <Note key={w}>{w}</Note>
+              <Note key={w}>{libText(t, w)}</Note>
             ))}
           </fieldset>
 
@@ -327,11 +332,26 @@ export default function DraftPage() {
                 <TextArea
                   label={t("draft.question", { n: n + 1 })}
                   value={q}
-                  note={notes(`q${n}`).join(" ") || undefined}
+                  note={
+                    notes(`q${n}`)
+                      .map((w) => libText(t, w))
+                      .join(" ") || undefined
+                  }
                   onChange={(v) =>
                     set((i) => ({
                       ...i,
                       questions: i.questions.map((x, k) => (k === n ? v : x)),
+                    }))
+                  }
+                />
+                <Speak
+                  field={t("draft.question", { n: n + 1 })}
+                  onText={(said) =>
+                    set((i) => ({
+                      ...i,
+                      questions: i.questions.map((x, k) =>
+                        k === n ? appendText(x, said) : x,
+                      ),
                     }))
                   }
                 />
@@ -407,7 +427,7 @@ export default function DraftPage() {
               </select>
             </label>
             {notes("request").map((w) => (
-              <Note key={w}>{w}</Note>
+              <Note key={w}>{libText(t, w)}</Note>
             ))}
           </fieldset>
 
@@ -441,7 +461,7 @@ export default function DraftPage() {
               onChange={(e) => set((i) => ({ ...i, date: e.target.value }))}
             />
             {notes("fee").map((w) => (
-              <Note key={w}>{w}</Note>
+              <Note key={w}>{libText(t, w)}</Note>
             ))}
           </fieldset>
         </form>

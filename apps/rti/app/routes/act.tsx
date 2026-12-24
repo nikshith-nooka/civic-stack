@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 import { act } from "../lib/act";
-import { t } from "../i18n/en";
+import { metaT, useT } from "../i18n/lang";
 import type { Route } from "./+types/act";
 
-export function meta(): Route.MetaDescriptors {
+export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
+  const t = metaT(matches);
   return [
     { title: `${t("act.title")} | ${t("site.name")}` },
     { name: "description", content: t("act.description") },
@@ -25,6 +26,7 @@ export function loader() {
 const label = (id: string) => id.replace(/^s\d+/, "") || id.replace(/^s/, "");
 
 export default function Act({ loaderData }: Route.ComponentProps) {
+  const t = useT();
   const { groups, source } = loaderData;
   return (
     <main id="main" className="page">

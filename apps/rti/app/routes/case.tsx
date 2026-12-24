@@ -21,10 +21,19 @@ import {
 } from "../lib/deadlines";
 import { addReminder, removeReminder, subscribe } from "../lib/push-client";
 import * as store from "../lib/store";
-import { type Key, longDate, t } from "../i18n/en";
+import {
+  calendarPart,
+  type Key,
+  libText,
+  longDate,
+  metaT,
+  useLang,
+  useT,
+} from "../i18n/lang";
 import type { Route } from "./+types/case";
 
-export function meta(): Route.MetaDescriptors {
+export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
+  const t = metaT(matches);
   return [
     { title: `${t("case.title")} | ${t("site.name")}` },
     { name: "description", content: t("case.description") },
@@ -46,9 +55,9 @@ async function remindError(e: unknown): Promise<Key> {
 }
 
 function Calendar({ due, days }: { due: string; days: number }) {
-  const d = new Date(`${due}T00:00:00Z`);
-  const part = (o: Intl.DateTimeFormatOptions) =>
-    d.toLocaleDateString("en-IN", { ...o, timeZone: "UTC" });
+  const t = useT();
+  const lang = useLang();
+  const part = (o: Intl.DateTimeFormatOptions) => calendarPart(due, lang, o);
   const over = days < 0;
   return (
     <figure
@@ -80,6 +89,8 @@ function Calendar({ due, days }: { due: string; days: number }) {
 
 export default function CasePage() {
   const { id = "" } = useParams();
+  const t = useT();
+  const lang = useLang();
   const navigate = useNavigate();
   const [c, setC] = useState<store.Case | null | undefined>();
   const [reply, setReply] = useState("");
@@ -136,7 +147,7 @@ export default function CasePage() {
       const sub = await subscribe();
       const rid = await addReminder(sub, kind, istMorning(on));
       await save({ ...c!, reminders: [...(c!.reminders ?? []), rid] });
-      setStatus(t("case.reminded", { date: longDate(on) }));
+      setStatus(t("case.reminded", { date: longDate(on, lang) }));
     } catch (e) {
       setStatus(t(await remindError(e)));
     } finally {
@@ -153,7 +164,7 @@ export default function CasePage() {
       {office && <p className="page__lede">{t("case.to", { office })}</p>}
       <p>
         {t("case.filed", {
-          date: longDate(c.filedOn),
+          date: longDate(c.filedOn, lang),
           via: t(`case.filedVia.${c.filedVia ?? "pio"}`),
         })}{" "}
         <Link to={`/draft?id=${c.id}`}>{t("case.viewDraft")}</Link>
@@ -166,14 +177,14 @@ export default function CasePage() {
         </div>
         <div className="deadline__facts">
           <p className="deadline__status" data-state={now}>
-            {STATUS_TEXT[now]}
+            {libText(t, STATUS_TEXT[now])}
           </p>
           {c.replyOn && (
-            <p>{t("case.replied", { date: longDate(c.replyOn) })}</p>
+            <p>{t("case.replied", { date: longDate(c.replyOn, lang) })}</p>
           )}
-          <p>{t("case.appealBy", { date: longDate(d.appealLastDay) })}</p>
+          <p>{t("case.appealBy", { date: longDate(d.appealLastDay, lang) })}</p>
           <p className="deadline__note">
-            {COUNTING_NOTE}{" "}
+            {libText(t, COUNTING_NOTE)}{" "}
             <span className="deadline__cites">
               {t("case.reasons")}:{" "}
               {d.cites.map((id, i) => (

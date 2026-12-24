@@ -1,5 +1,5 @@
 import { Button, Dialog } from "@civic/ui";
-import { t } from "../i18n/en";
+import { useT } from "../i18n/lang";
 
 /** Deleting is only ever done here, after the person confirms. */
 export function ConfirmDelete({
@@ -13,6 +13,7 @@ export function ConfirmDelete({
   onClose: () => void;
   onDelete: () => void;
 }) {
+  const t = useT();
   return (
     <Dialog
       open={open}

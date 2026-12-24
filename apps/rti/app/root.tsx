@@ -8,23 +8,35 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 import { SkipLink } from "@civic/ui";
-import { t } from "./i18n/en";
+import {
+  type Lang,
+  LANG_NAME,
+  langFrom,
+  LANGS,
+  useLang,
+  useT,
+} from "./i18n/lang";
 import { Css, Nonce } from "./nonce";
 import type { Route } from "./+types/root";
 
-// Preload the body and heading fonts so text paints in them first time.
-export const links: Route.LinksFunction = () =>
-  ["noto-sans-latin-400-normal", "bricolage-grotesque-latin-700-normal"].map(
-    (f) => ({
-      rel: "preload",
-      href: `/fonts/${f}.woff2`,
-      as: "font",
-      type: "font/woff2",
-      crossOrigin: "anonymous",
-    }),
-  );
+/** The interface language: ?lang=, else the "lang" cookie, else English. */
+export function loader({ request }: Route.LoaderArgs) {
+  return { lang: langFrom(request) };
+}
+
+// Preload the fonts the first screen paints in: body and headings, or for
+// Hindi and Telugu the script's own font in place of the heading face.
+const PRELOAD: Record<Lang, string[]> = {
+  en: ["noto-sans-latin-400-normal", "bricolage-grotesque-latin-700-normal"],
+  hi: [
+    "noto-sans-latin-400-normal",
+    "noto-sans-devanagari-devanagari-400-normal",
+  ],
+  te: ["noto-sans-latin-400-normal", "noto-sans-telugu-telugu-400-normal"],
+};
 
 const NAV = [
   ["/", "nav.write"],
@@ -33,11 +45,43 @@ const NAV = [
   ["/about", "nav.about"],
 ] as const;
 
+/** Plain links, so the page comes back from the server in that language. */
+function LangSwitch() {
+  const t = useT();
+  const lang = useLang();
+  const { pathname, search } = useLocation();
+  const href = (l: Lang) => {
+    const q = new URLSearchParams(search);
+    q.set("lang", l);
+    return `${pathname}?${q}`;
+  };
+  return (
+    <nav aria-label={t("lang.label")}>
+      <ul className="lang-switch">
+        {LANGS.map((l) => (
+          <li key={l}>
+            <a
+              href={href(l)}
+              hrefLang={l}
+              lang={l}
+              aria-current={l === lang ? "true" : undefined}
+            >
+              {LANG_NAME[l]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const nonce = useContext(Nonce);
   const css = useContext(Css);
+  const t = useT();
+  const lang = useLang();
   return (
-    <html lang="en">
+    <html lang={lang}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -49,7 +93,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
           dangerouslySetInnerHTML={{ __html: css }}
           suppressHydrationWarning
         />
+        {PRELOAD[lang].map((f) => (
+          <link
+            key={f}
+            rel="preload"
+            href={`/fonts/${f}.woff2`}
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+        ))}
         <Links nonce={nonce} />
+        <noscript>
+          <style>{".speak{display:none}"}</style>
+        </noscript>
       </head>
       <body>
         <SkipLink>{t("skip")}</SkipLink>
@@ -69,6 +126,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 ))}
               </ul>
             </nav>
+            <LangSwitch />
           </div>
         </header>
         {children}
@@ -90,6 +148,7 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const t = useT();
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   if (!notFound) console.error(error);
   return (

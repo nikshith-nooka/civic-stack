@@ -1,7 +1,8 @@
-import { t } from "../i18n/en";
+import { metaT, useT } from "../i18n/lang";
 import type { Route } from "./+types/about";
 
-export function meta(): Route.MetaDescriptors {
+export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
+  const t = metaT(matches);
   return [
     { title: `${t("about.title")} | ${t("site.name")}` },
     { name: "description", content: t("about.description") },
@@ -11,6 +12,7 @@ export function meta(): Route.MetaDescriptors {
 const REPO = "https://github.com/nikshith-nooka/civic-stack";
 
 export default function About() {
+  const t = useT();
   return (
     <main id="main" className="page page--narrow prose">
       <h1 className="page__title">{t("about.heading")}</h1>
@@ -30,6 +32,7 @@ export default function About() {
       <p>{t("about.privacyDevice")}</p>
       <p>{t("about.privacyProblem")}</p>
       <p>{t("about.privacyPush")}</p>
+      <p>{t("about.privacyVoice")}</p>
 
       <h2>{t("about.contactHeading")}</h2>
       <p>

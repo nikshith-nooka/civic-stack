@@ -11,7 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { Block, Draft } from "../lib/draft";
-import { t } from "../i18n/en";
+import { type T, useT } from "../i18n/lang";
 
 const NARROW = "(max-width: 63.99rem)";
 const narrowNow = () => matchMedia(NARROW).matches;
@@ -35,6 +35,7 @@ export async function downloadPdf(
   draft: Draft,
   name: string,
   say: (s: string) => void,
+  t: T,
 ) {
   say(t("draft.pdfMaking"));
   try {
@@ -116,6 +117,7 @@ export function Sheet({
   onStatus: (s: string) => void;
   children?: ReactNode;
 }) {
+  const t = useT();
   const id = useId();
   const narrow = useSyncExternalStore(onNarrow, narrowNow, () => false);
   const [open, setOpen] = useState(false);
@@ -164,7 +166,7 @@ export function Sheet({
       </button>
       <div id={id} className="desk__body" inert={narrow && !open}>
         <div className="desk__scroll" tabIndex={0}>
-          <article className="sheet">
+          <article className="sheet" lang="en">
             {draft.blocks.map((b, i) => {
               const part = partOf(b, i);
               return (
@@ -189,7 +191,7 @@ export function Sheet({
           <Button
             variant="primary"
             disabled={!ready}
-            onClick={() => downloadPdf(draft, pdfName, onStatus)}
+            onClick={() => downloadPdf(draft, pdfName, onStatus, t)}
           >
             {t("draft.pdf")}
           </Button>

@@ -8,10 +8,11 @@ import { caseDeadlines, officeOf, subjectOf } from "../lib/case";
 import { type FiledVia, istDate } from "../lib/deadlines";
 import { removeReminder } from "../lib/push-client";
 import * as store from "../lib/store";
-import { longDate, t } from "../i18n/en";
+import { longDate, metaT, useLang, useT } from "../i18n/lang";
 import type { Route } from "./+types/cases";
 
-export function meta(): Route.MetaDescriptors {
+export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
+  const t = metaT(matches);
   return [
     { title: `${t("cases.title")} | ${t("site.name")}` },
     { name: "description", content: t("cases.description") },
@@ -22,6 +23,7 @@ const VIA: FiledVia[] = ["pio", "apio", "online"];
 
 function MarkFiled({ c, onDone }: { c: store.Case; onDone: () => void }) {
   const navigate = useNavigate();
+  const t = useT();
   const [on, setOn] = useState(istDate(new Date()));
   const [via, setVia] = useState<FiledVia>("pio");
   return (
@@ -79,6 +81,8 @@ function Row({
   c: store.Case;
   onDelete: (c: store.Case) => void;
 }) {
+  const t = useT();
+  const lang = useLang();
   const [filing, setFiling] = useState(false);
   const subject = subjectOf(c) || t("cases.untitled");
   const office = officeOf(c);
@@ -98,9 +102,9 @@ function Row({
       <p className="register__state">
         {due && c.filedOn ? (
           <>
-            {t("cases.filedOn", { date: longDate(c.filedOn) })}
+            {t("cases.filedOn", { date: longDate(c.filedOn, lang) })}
             <br />
-            {t("cases.replyDue", { date: longDate(due.replyDueOn) })}
+            {t("cases.replyDue", { date: longDate(due.replyDueOn, lang) })}
           </>
         ) : (
           <span className="tag">{t("cases.draft")}</span>
@@ -127,6 +131,7 @@ function Row({
 }
 
 export default function Cases() {
+  const t = useT();
   const [cases, setCases] = useState<store.Case[] | null>(null);
   const [doomed, setDoomed] = useState<store.Case | null>(null);
   const [status, setStatus] = useState("");

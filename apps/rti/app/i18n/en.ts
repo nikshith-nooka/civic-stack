@@ -1,6 +1,8 @@
-// Every user-facing string of the app, in English. Hindi and Telugu (#13) add
-// files with the same keys. Template wording of the draft itself lives in
-// lib/templates.ts; warnings and status texts in lib/.
+// Every user-facing string of the app, in English; hi.ts and te.ts have the
+// same keys. Template wording of the draft itself lives in lib/templates.ts
+// and stays in English (it goes to the officer). The "lib.*" keys repeat, word
+// for word, the warnings and status texts that lib/ returns, so they can be
+// shown translated (lang.ts libText; lang.test.ts checks they match).
 export const en = {
   "site.name": "RTI Saathi",
   "site.description":
@@ -13,6 +15,26 @@ export const en = {
   skip: "Skip to content",
   "footer.disclaimer": "Not an official government site. Not legal advice.",
   "footer.about": "About RTI Saathi",
+  "lang.label": "Language",
+  "lang.englishDraft":
+    "The application is written in English, because it goes to the officer. What you type stays exactly as you typed it.",
+  "lang.englishAppeal":
+    "The appeal is written in English, because it goes to the officer. What you type stays exactly as you typed it.",
+
+  "voice.speak": "Speak",
+  "voice.stop": "Stop",
+  "voice.listening": "Listening… {time} of 1:00",
+  "voice.working": "Writing down what you said…",
+  "voice.done":
+    "Added what you said. Check it and change anything that is wrong.",
+  "voice.nothing": "Nothing was heard. Try again, closer to the phone.",
+  "voice.denied":
+    "The microphone is blocked for this site. Allow it in the browser settings, or type instead.",
+  "voice.failed": "Could not write that down. Try again, or type instead.",
+  "voice.busy": "Too many tries for now. Wait a while, or type instead.",
+  "voice.resting": "Voice is resting for today. Please type instead.",
+  "voice.privacy":
+    "Your recording is sent once to be written down, and is not stored.",
   "noscript.device":
     "This page keeps your applications on this device, which needs JavaScript. Turn it on to continue; nothing you type is sent to our server.",
 
@@ -263,7 +285,7 @@ export const en = {
   "about.dataAuthorities":
     "The list of public authorities: rtionline.gov.in. Source: RTI Online, Department of Personnel and Training, Government of India.",
   "about.dataFonts":
-    "Fonts: Noto Sans, Noto Serif and Bricolage Grotesque, under the SIL Open Font License.",
+    "Fonts: Noto Sans, Noto Sans Devanagari, Noto Sans Telugu, Noto Serif and Bricolage Grotesque, under the SIL Open Font License.",
   "about.privacyHeading": "Your privacy",
   "about.privacyDevice":
     "Your applications stay on this device. They are saved in the browser and the PDF is made on the phone; none of it is sent to our server.",
@@ -271,6 +293,8 @@ export const en = {
     "When you describe a problem on the first page, the text is sent once to suggest an office, and is not stored.",
   "about.privacyPush":
     "If you ask for a reminder, the server keeps only a push address for this browser and the time to send it. It never sees your name or what you asked.",
+  "about.privacyVoice":
+    "If you use Speak, the recording is sent once to Cloudflare Workers AI to be written down. Neither the recording nor the words are stored.",
   "about.contactHeading": "Contact",
   "about.contact": "Report a problem or suggest a change on",
   "about.repo": "the project's GitHub page",
@@ -281,25 +305,36 @@ export const en = {
   "notFound.home": "Go to the first page",
   "error.title": "Something went wrong",
   "error.body": "The page could not be shown. Try again in a moment.",
+
+  "lib.question": "Question {n} {text}",
+  "lib.why":
+    'asks "why". The Act gives access to records, not explanations. Ask for the file notings, letters or orders that record the decision.',
+  "lib.whenWill":
+    'asks "when will". Ask for the current status and the file notings on it.',
+  "lib.actionAgainst":
+    "asks for action against someone. Ask for copies of any action taken report or order instead.",
+  "lib.words":
+    "The application has more than 500 words. Rule 3 says it should ordinarily not contain more than five hundred words; shorten the questions.",
+  "lib.noQuestions": "Add at least one question.",
+  "lib.bplNoRef":
+    "Add the reference of your below poverty line certificate and attach a copy, or the fee will be charged.",
+  "lib.bplMismatch":
+    "Fee mode is below poverty line, but the applicant is not marked as below poverty line.",
+  "lib.state":
+    "This goes to the State Public Information Officer. The central RTI Rules, 2012 do not apply; the State's own rules set the fee and how to pay it.",
+  "lib.noGrounds": "Pick at least one ground for the appeal.",
+  "lib.noReplyWithReply":
+    "You entered a reply date and also chose “no reply within the time”. Check which is right.",
+  "lib.stateMatter":
+    "This is usually a State Government matter; file with the State's PIO, not on rtionline.",
+  "lib.counting":
+    "Counted from the day after filing, in calendar days, India time.",
+  "lib.status.waiting": "Waiting for a reply",
+  "lib.status.overdue":
+    "Reply overdue. No decision in time is a refusal (section 7(2)); you can file a first appeal",
+  "lib.status.open": "You can file a first appeal",
+  "lib.status.closed":
+    "Appeal window closed (late appeal possible with sufficient cause — s19(1) proviso)",
 } as const;
 
 export type Key = keyof typeof en;
-
-/** "2026-12-24" → "24 December 2026" (an India calendar date, no time zone). */
-export const longDate = (ymd: string) =>
-  new Date(`${ymd}T00:00:00Z`).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-
-/** The English string for `key`, with `{name}` slots filled from `vars`. */
-export function t(
-  key: Key,
-  vars: Record<string, string | number> = {},
-): string {
-  return en[key].replace(/\{(\w+)\}/g, (m, k: string) =>
-    k in vars ? String(vars[k]) : m,
-  );
-}

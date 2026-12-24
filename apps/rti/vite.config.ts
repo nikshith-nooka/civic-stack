@@ -5,7 +5,10 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    // No remote bindings in dev: the AI binding (voice input) would otherwise
+    // open a session on the Cloudflare account, which CI does not have. In
+    // dev /api/transcribe answers 502; e2e mocks it.
+    cloudflare({ viteEnvironment: { name: "ssr" }, remoteBindings: false }),
     tailwindcss(),
     reactRouter(),
   ],
