@@ -1,0 +1,9 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Planned domain: civic.nikshith.cv. No routes until the owner says deploy.
+  "name": "civic-home",
+  "main": "./workers/app.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+}

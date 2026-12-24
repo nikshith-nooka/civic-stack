@@ -1,0 +1,488 @@
+@import "tailwindcss";
+@import "@civic/ui/ui.css";
+
+/* Self-hosted OFL font (licence in public/fonts), Latin subset;
+   unicode-range from @fontsource 5.3. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+/* Metric-matched fallbacks, so the swap doesn't move text. Computed from the
+   font files (hhea/OS2 typo metrics, letter-frequency-weighted average width)
+   against Arial and Arial Bold, the way @capsizecss/metrics does.
+   ponytail: Arial only; add a Roboto-matched face if CLS shows up on Android. */
+@font-face {
+  font-family: "Atkinson Fallback";
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT");
+  ascent-override: 98.4318%;
+  descent-override: 31.6102%;
+  line-gap-override: 0%;
+  size-adjust: 99.9677%;
+}
+@font-face {
+  font-family: "Atkinson Fallback";
+  font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  ascent-override: 98.9589%;
+  descent-override: 31.7795%;
+  line-gap-override: 0%;
+  size-adjust: 99.4352%;
+}
+
+@theme {
+  --font-sans:
+    "Atkinson Hyperlegible Next", "Atkinson Fallback", Arial, sans-serif;
+}
+
+/* The highlighted page: ink on a plain sheet, a marker for what you need to
+   know. The child apps' accents appear only on their own product rows. */
+:root {
+  color-scheme: light;
+  --paper: #f7f8f6;
+  --sheet: #ffffff;
+  --band: #eceeeb;
+  --ink: #17212b;
+  --graphite: #4b5763;
+  --rule: #b9c0c6;
+  --marker: #ffe14d;
+  --rti-violet: #5b2a86; /* RTI Saathi's stamp violet */
+  --medprice-green: #0d6d46; /* MedPrice's generic green */
+
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --muted: var(--graphite);
+  --border: var(--rule);
+  --surface: var(--band);
+  --accent: var(--ink);
+  --on-accent: var(--paper);
+  --focus: var(--ink);
+  --radius: 0.375rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+p,
+li {
+  text-wrap: pretty;
+}
+a:not(.ui-button) {
+  color: inherit;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.wrap {
+  width: min(100% - 2.5rem, 72rem);
+  margin-inline: auto;
+}
+.section {
+  padding-block: clamp(3rem, 9vw, 6rem);
+}
+.band {
+  padding-block: clamp(3rem, 9vw, 6rem);
+  background: var(--band);
+}
+.section-lede {
+  max-width: 46ch;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+/* Masthead */
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1.25rem;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.masthead ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+.masthead nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* Hero: the claim, and a highlighted line of the Act to show what it means. */
+.hero {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: clamp(1.5rem, 6vw, 4.5rem) clamp(3rem, 9vw, 6rem);
+}
+.hero h1 {
+  max-width: 17ch;
+  font-size: clamp(2.5rem, 9.5vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+.lede {
+  max-width: 44ch;
+  margin-top: 1.25rem;
+  font-size: clamp(1.125rem, 2.6vw, 1.3125rem);
+  line-height: 1.5;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+.actions .ui-button {
+  min-height: 3rem;
+  text-decoration: none;
+}
+.notice {
+  margin-top: 1.5rem;
+  font-weight: 700;
+}
+.excerpt {
+  align-self: center;
+  max-width: 34rem;
+  padding: 1.5rem 1.5rem 1.25rem;
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--ink);
+  background: var(--sheet);
+}
+.excerpt blockquote {
+  font-size: clamp(1.125rem, 2.4vw, 1.25rem);
+  line-height: 1.75;
+}
+.excerpt figcaption {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+mark,
+.status,
+.honest {
+  background: linear-gradient(var(--marker), var(--marker)) 0 88% / 100% 72%
+    no-repeat;
+  color: var(--ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.status,
+.honest {
+  font-weight: 700;
+}
+/* The one moving thing: the marker drawn across the line of the Act once.
+   Reduced motion gets it already drawn (@civic/ui shortens animations). */
+.excerpt mark {
+  padding-inline: 0.125em;
+  animation: draw 900ms 350ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes draw {
+  from {
+    background-size: 0% 72%;
+  }
+}
+@media (min-width: 64rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: 4rem;
+  }
+}
+
+/* Products */
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  margin-top: 2.5rem;
+  padding: 1.75rem 0 0 1.25rem;
+  border-left: 6px solid var(--product, var(--rule));
+}
+.product + .product {
+  margin-top: 3.5rem;
+}
+.product--rti {
+  --product: var(--rti-violet);
+}
+.product--medprice {
+  --product: var(--medprice-green);
+}
+.product--paused {
+  border-left-style: dashed;
+}
+.product h3 {
+  font-size: clamp(1.625rem, 4.5vw, 2rem);
+  line-height: 1.1;
+}
+.product__text {
+  max-width: 40rem;
+}
+.product__text > * + * {
+  margin-top: 0.875rem;
+}
+.steps {
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+.steps li + li {
+  margin-top: 0.375rem;
+}
+.steps ::marker {
+  font-weight: 700;
+}
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  max-width: 42rem;
+  gap: 1.25rem 1rem;
+  align-content: start;
+}
+.shot img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 0.875rem;
+  background: var(--sheet);
+}
+.shot figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+@media (min-width: 64rem) {
+  .product {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    column-gap: 3rem;
+    padding-left: 2rem;
+  }
+  .shots {
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  }
+}
+
+/* How it works: a real sequence, so numbered. */
+.method {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+  counter-reset: step;
+}
+.method li {
+  counter-increment: step;
+  padding-top: 1rem;
+  border-top: 2px solid var(--ink);
+}
+.method li::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.method p {
+  margin-top: 0.5rem;
+  max-width: 40ch;
+}
+@media (min-width: 48rem) {
+  .method {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Sources */
+.sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 2rem 2.5rem;
+  margin-top: 2rem;
+}
+.sources li {
+  padding-top: 1rem;
+  border-top: 2px solid var(--ink);
+}
+.sources h3 {
+  font-size: 1.125rem;
+}
+.sources__publisher {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.sources dl {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+  font-size: 0.9375rem;
+}
+.sources dt {
+  font-weight: 700;
+}
+
+/* Privacy, accessibility */
+.split {
+  display: grid;
+  gap: 1.5rem 4rem;
+}
+.split h3 {
+  margin-top: 1.5rem;
+}
+.split h3:first-child {
+  margin-top: 0;
+}
+.points {
+  display: grid;
+  gap: 0.875rem;
+  max-width: 44rem;
+}
+.split h3 + .points,
+.split h3 + p {
+  margin-top: 0.75rem;
+}
+.points li {
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--rule);
+}
+@media (min-width: 64rem) {
+  .split {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  }
+}
+
+/* Questions */
+.faq {
+  max-width: 48rem;
+  margin-top: 1.5rem;
+  border-top: 2px solid var(--ink);
+}
+.faq details {
+  border-bottom: 1px solid var(--rule);
+}
+.faq summary {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding-block: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.faq summary::marker {
+  content: "";
+}
+.faq summary::before {
+  content: "+";
+  flex: none;
+  width: 1.5rem;
+  font-size: 1.375rem;
+  line-height: 1;
+}
+.faq details[open] summary::before {
+  content: "−";
+}
+.faq details p {
+  max-width: 60ch;
+  padding: 0 0 1.25rem 1.5rem;
+}
+
+/* Footer */
+.footer {
+  padding-block: 2.5rem 3rem;
+  font-size: 0.9375rem;
+}
+.footer .footer__notice {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.footer__cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.75rem 3rem;
+  margin-top: 1.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--rule);
+}
+.footer h2 {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.footer p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+.footer a {
+  color: var(--ink);
+}
+.footer__links {
+  display: grid;
+  justify-items: start;
+}
+.footer__links a {
+  padding-block: 0.375rem;
+}
+
+.missing {
+  padding-block: 4rem;
+}
+.missing h1 {
+  font-size: 2.25rem;
+}
+.missing p {
+  margin-top: 1rem;
+}
