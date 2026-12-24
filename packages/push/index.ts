@@ -35,13 +35,54 @@ export function isDue(dueAt: Date, now: Date = new Date()): boolean {
   return now.getTime() >= dueAt.getTime();
 }
 
-type Row = {
+/** The reminders table, the same in the Durable Object and in D1. */
+export const REMINDERS_TABLE = `CREATE TABLE IF NOT EXISTS reminders (
+  id TEXT PRIMARY KEY,
+  subscription TEXT NOT NULL,
+  due_at INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0
+)`;
+
+export type Row = {
   id: string;
   subscription: string;
   due_at: number;
   kind: ReminderKind;
   attempts: number;
 };
+
+/**
+ * Sends one due reminder as a Web Push message. Returns null when the row is
+ * finished (delivered, subscription gone, or out of retries), else when to
+ * retry. Shared by the Durable Object alarm and the D1 + cron fallback.
+ */
+export async function deliver(
+  row: Row,
+  env: PushEnv,
+  now: number,
+): Promise<number | null> {
+  const subscription = JSON.parse(row.subscription) as PushSubscription;
+  let status = 0;
+  try {
+    const payload = await buildPushPayload(
+      { data: { id: row.id, kind: row.kind }, options: { ttl: 86400 } },
+      subscription,
+      {
+        subject: env.VAPID_SUBJECT,
+        publicKey: env.VAPID_PUBLIC_KEY,
+        privateKey: env.VAPID_PRIVATE_KEY,
+      },
+    );
+    status = (await fetch(subscription.endpoint, payload)).status;
+  } catch {
+    // Network error: falls through to the retry below.
+  }
+  // 2xx = delivered; 404/410 = the subscription is gone; or out of retries.
+  const done =
+    (status >= 200 && status < 300) || status === 404 || status === 410;
+  return done || row.attempts + 1 >= MAX_ATTEMPTS ? null : now + RETRY_MS;
+}
 
 /**
  * Keeps reminders in this object's SQLite storage and wakes with an alarm at
@@ -53,13 +94,7 @@ export class Reminders extends DurableObject<PushEnv> {
   constructor(ctx: DurableObjectState, env: PushEnv) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS reminders (
-      id TEXT PRIMARY KEY,
-      subscription TEXT NOT NULL,
-      due_at INTEGER NOT NULL,
-      kind TEXT NOT NULL,
-      attempts INTEGER NOT NULL DEFAULT 0
-    )`);
+    this.sql.exec(REMINDERS_TABLE);
     // Tables made before the attempts column existed.
     const { has } = this.sql
       .exec<{ has: number }>(
@@ -101,35 +136,14 @@ export class Reminders extends DurableObject<PushEnv> {
     const due = this.sql
       .exec<Row>("SELECT * FROM reminders WHERE due_at <= ?", now)
       .toArray();
-    const vapid = {
-      subject: this.env.VAPID_SUBJECT,
-      publicKey: this.env.VAPID_PUBLIC_KEY,
-      privateKey: this.env.VAPID_PRIVATE_KEY,
-    };
-
     for (const row of due) {
-      const subscription = JSON.parse(row.subscription) as PushSubscription;
-      let status = 0;
-      try {
-        const payload = await buildPushPayload(
-          { data: { id: row.id, kind: row.kind }, options: { ttl: 86400 } },
-          subscription,
-          vapid,
-        );
-        status = (await fetch(subscription.endpoint, payload)).status;
-      } catch {
-        // Network error: falls through to the retry below.
-      }
-      // 2xx = delivered; 404/410 = the subscription is gone; or out of
-      // retries. Any of these: done.
-      const done =
-        (status >= 200 && status < 300) || status === 404 || status === 410;
-      if (done || row.attempts + 1 >= MAX_ATTEMPTS) {
+      const retryAt = await deliver(row, this.env, now);
+      if (retryAt === null) {
         this.sql.exec("DELETE FROM reminders WHERE id = ?", row.id);
       } else {
         this.sql.exec(
           "UPDATE reminders SET due_at = ?, attempts = ? WHERE id = ?",
-          now + RETRY_MS,
+          retryAt,
           row.attempts + 1,
           row.id,
         );

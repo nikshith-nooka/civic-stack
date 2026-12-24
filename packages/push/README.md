@@ -32,14 +32,20 @@ npx wrangler secret put VAPID_PRIVATE_KEY
 
 `VAPID_PUBLIC_KEY` and `VAPID_SUBJECT` are not secret and can be `vars`.
 
-## Wiring into an app (later)
+## Wiring into an app
+
+RTI Saathi (`apps/rti`) binds it in `wrangler.jsonc`:
 
 ```jsonc
 "durable_objects": { "bindings": [{ "name": "REMINDERS", "class_name": "Reminders" }] },
 "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }]
 ```
 
-and `export { Reminders } from "@civic/push";` from the Worker entry.
+exports `Reminders` from `workers/app.ts`, and serves `POST /api/reminders` / `DELETE /api/reminders/:id` from `workers/reminders.ts` (one Durable Object per reminder, named by its id).
+
+`deliver(row, env, now)` sends one reminder and is shared with the free-plan fallback: with `REMINDER_BACKEND = "cron"` the app keeps the same `reminders` table (`REMINDERS_TABLE`) in D1 and a Cron Trigger every 15 minutes sends what is due (see docs/free-plan-checks.md §5). To switch: `npx wrangler d1 create civic-reminders`, add the `REMINDERS_DB` binding shown in `apps/rti/wrangler.jsonc`, set `REMINDER_BACKEND` to `"cron"`.
+
+The browser side is `apps/rti/app/lib/push-client.ts` (`subscribe()`, `addReminder()`, `removeReminder()`; reads `VITE_VAPID_PUBLIC_KEY` at build time) and `apps/rti/public/sw.js`, which picks the notification text from `kind`.
 
 ## Tests
 
