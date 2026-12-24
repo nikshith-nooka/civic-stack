@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from civic_ingest.rti_act import parse
+from civic_ingest.rti_act_corrections import CORRECTIONS
 
 RAW = (Path(__file__).parents[3] / "data/raw/rti-act-2005.txt").read_bytes()
 DATA = parse(RAW, "https://example.invalid/act.pdf", "2025-11-18")
@@ -64,3 +65,31 @@ def test_missing_section_fails_loudly():
     broken = RAW.replace("31. Repeal.—".encode(), b"Repeal.\xe2\x80\x94")
     with pytest.raises(ValueError, match="sections in the text"):
         parse(broken, "u", "2025-11-18")
+
+
+def test_each_correction_matches_the_raw_parse_once():
+    raw = {u["id"]: u["text"] for u in parse(RAW, "u", "2025-11-18", corrections=[])["units"]}
+    for c in CORRECTIONS:
+        assert raw[c["unit_id"]].count(c["before"]) == 1, c
+        assert c["pdf_page"] in range(1, 26) and c["reason"], c
+
+
+# Fragments pypdf left in the text (issue #35), headings included.
+SPLIT = ["pur poses", "th at ", "not ice", "applic ant", "general ity", "Commissioner /State",
+         "Offic ers", "Ce ntral", "Info rmation", "reject ion", "the solemnly affirm", "7. ."]
+
+
+def test_no_known_split_fragments_left():
+    left = [(u["id"], f) for u in DATA["units"] for f in SPLIT if f in u["text"] or f in u["heading"]]
+    assert left == []
+
+
+def test_corrected_wording():
+    assert "swear in the name of God/solemnly affirm that I will bear true faith and allegiance to the Constitution of India" in UNITS["sch1"]["text"]
+    assert "6. Narcotics Control Bureau. 8. Special Frontier Force" in UNITS["sch2"]["text"]
+    assert "Serial Number 7 omitted by notification No. G.S.R. 319(E), dated 4-5-2021." in UNITS["sch2"]["notes"]
+
+
+def test_correction_that_no_longer_matches_fails_loudly():
+    with pytest.raises(ValueError, match="found 0 times"):
+        parse(RAW, "u", "2025-11-18", corrections=[{"unit_id": "s1(2)", "before": "nowhere", "after": "x"}])

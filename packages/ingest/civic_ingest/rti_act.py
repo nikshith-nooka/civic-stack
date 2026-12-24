@@ -1,12 +1,15 @@
 """The RTI Act text (pypdf extraction of the DoPT PDF) → sections, sub-sections and clauses.
 
-Only whitespace and line-break hyphenation are normalised. Footnote and
+Only whitespace and line-break hyphenation are normalised, plus the reviewed
+fixes in rti_act_corrections.py. Footnote and
 amendment markers ("1[", its closing "]", "1***") are taken out of the text
 and their footnotes are kept in each unit's `notes`.
 """
 
 import hashlib
 import re
+
+from .rti_act_corrections import CORRECTIONS
 
 ACT = "Right to Information Act, 2005"
 PAGE_NO = re.compile(r"\d+\s*")
@@ -145,7 +148,17 @@ def split_clauses(lines: list[str]) -> list[tuple[str, list[str]]]:
     return out
 
 
-def parse(raw_bytes: bytes, source_url: str, as_on: str) -> dict:
+def correct(units: list[dict], corrections: list[dict]) -> None:
+    """Apply the reviewed fixes for extraction errors; each `before` must occur exactly once in its unit."""
+    by_id = {u["id"]: u for u in units}
+    for c in corrections:
+        text = by_id[c["unit_id"]]["text"]
+        if text.count(c["before"]) != 1:
+            raise ValueError(f"{c['unit_id']}: correction text {c['before']!r} found {text.count(c['before'])} times")
+        by_id[c["unit_id"]]["text"] = text.replace(c["before"], c["after"])
+
+
+def parse(raw_bytes: bytes, source_url: str, as_on: str, corrections: list[dict] = CORRECTIONS) -> dict:
     raw = raw_bytes.decode("utf-8")
     split = [split_footnotes(p) for p in pages(raw)]
     lines, footnotes = strip_markers([b for b, _ in split], [n for _, n in split])
@@ -227,6 +240,7 @@ def parse(raw_bytes: bytes, source_url: str, as_on: str) -> dict:
             u["notes"] = notes
         schedules.append(u)
 
+    correct(units + schedules, corrections)
     check(units, schedules, list(listed), len(listed_schedules))
     meta = {
         "source_url": source_url,
