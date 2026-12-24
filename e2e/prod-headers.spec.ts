@@ -18,7 +18,6 @@ const ROUTES: Record<string, string[]> = {
     "/api/transcribe",
     "/api/reminders",
   ],
-  medprice: ["/", "/?q=paracetamol", "/m/264", "/m/999999", "/_ui", "/nope"],
   home: ["/", "/nope"],
 };
 // The homepage ships no JavaScript: script-src 'none' and no nonce.

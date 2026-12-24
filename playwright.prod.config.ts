@@ -6,7 +6,6 @@ import { defineConfig } from "@playwright/test";
 // account and is never called.
 const apps = [
   { name: "rti", port: 4174 },
-  { name: "medprice", port: 4175 },
   { name: "home", port: 4176 },
 ];
 

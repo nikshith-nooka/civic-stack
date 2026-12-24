@@ -49,19 +49,6 @@ const pairs: Record<string, Array<[string, string, number]>> = {
     ["border", "bg", 3],
     ["focus", "bg", 3],
   ],
-  medprice: [
-    ["fg", "bg", 4.5],
-    ["muted", "bg", 4.5],
-    ["accent", "bg", 4.5],
-    ["danger", "bg", 4.5],
-    ["on-accent", "accent", 4.5],
-    ["fg", "surface", 4.5],
-    ["muted", "surface", 4.5],
-    ["accent", "surface", 4.5],
-    ["danger", "surface", 4.5],
-    ["border", "bg", 3],
-    ["focus", "bg", 3],
-  ],
 };
 
 for (const app of Object.keys(pairs)) {

@@ -1,8 +1,0 @@
-{
-  "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "civic-medprice",
-  "main": "./workers/app.ts",
-  "compatibility_date": "2026-12-17",
-  "compatibility_flags": ["nodejs_compat"],
-  "observability": { "enabled": true },
-}
