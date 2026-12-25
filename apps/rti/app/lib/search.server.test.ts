@@ -4,6 +4,7 @@ import { type AiLike, type D1Like, recallAtK, sqlDump } from "@civic/search";
 import { describe, expect, test } from "vitest";
 import actSet from "../../eval/act-questions.json";
 import officeSet from "../../eval/problems.json";
+import pa from "../../../../data/public-authorities.json";
 import { corpus, embedAll } from "../../scripts/search-index";
 import { act, unitText } from "./act";
 import { suggest } from "./authority.server";
@@ -40,7 +41,7 @@ test("the SQL file holds every unit and every office", () => {
   const count = (t: string) =>
     (sqlite.prepare(`SELECT count(*) AS n FROM ${t}`).get() as { n: number }).n;
   expect(count("act")).toBe(209);
-  expect(count("authorities")).toBe(2923);
+  expect(count("authorities")).toBe(pa.meta.parsed_total);
   expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length); // one id space
   expect(new Set(rows.map((r) => r.table))).toEqual(
     new Set(Object.values(TABLES)),
