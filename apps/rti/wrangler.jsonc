@@ -26,11 +26,17 @@
   // add the binding below with its id, and set REMINDER_BACKEND to "cron".
   //   "d1_databases": [{ "binding": "REMINDERS_DB", "database_name": "civic-reminders", "database_id": "<id>" }],
   "triggers": { "crons": ["*/15 * * * *"] },
-  // Hybrid search for `/` and `/act` (#53): off until the owner approves the
-  // D1 database and Vectorize index (steps in apps/rti/README.md). With these
-  // commented out the pages use the built-in matching and say so. DB alone
-  // gives BM25 keyword search; DB + VECTORIZE (+ the AI binding above) gives
-  // keyword + bge-m3 + bge-reranker-base.
-  //   "d1_databases": [{ "binding": "DB", "database_name": "civic-rti", "database_id": "<id from wrangler d1 create>" }],
-  //   "vectorize": [{ "binding": "VECTORIZE", "index_name": "civic-rti" }],
+  // Hybrid search for `/` and `/act` (#53): D1 FTS5 (BM25) + Vectorize
+  // (bge-m3) fused, then bge-reranker-base. Loaded with the steps in
+  // apps/rti/README.md. Without these the pages fall back to built-in
+  // matching and say so.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "civic-rti",
+      "database_id": "3ca6f2bd-9bf0-4b54-b418-d7843b33716e",
+    },
+  ],
+  "vectorize": [{ "binding": "VECTORIZE", "index_name": "civic-rti" }],
+  "routes": [{ "pattern": "rti.nikshith.cv", "custom_domain": true }],
 }

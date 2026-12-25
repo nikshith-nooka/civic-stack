@@ -16,6 +16,8 @@ export const en = {
   "footer.disclaimer": "Not an official government site. Not legal advice.",
   "footer.about": "About RTI Saathi",
   "lang.label": "Language",
+  "lang.reviewNote":
+    "This translation was drafted with AI and is still being checked by a native speaker. If something reads wrong, switch to English.",
   "lang.englishDraft":
     "The application is written in English, because it goes to the officer. What you type stays exactly as you typed it.",
   "lang.englishAppeal":

@@ -1,23 +1,25 @@
 # RTI Saathi (`apps/rti`)
 
-## Hybrid search (off until the owner approves the resources)
+## Hybrid search
 
 Office suggestions on `/` and the Act search on `/act` call `@civic/search`
 `search()` when the Worker has a `DB` binding (`app/lib/search.server.ts`).
-Today it has none, so `/` uses `suggest()` (the keyword table plus exact
-office names) and `/act` uses word matching over the 209 units. Both pages
-then show a quiet "Matched by words only (…)" line with the reason.
+Production has `DB`, `VECTORIZE` and `AI` (D1 and Vectorize `civic-rti`,
+created and loaded on 2026-12-25 with the steps below: 209 Act units, 2,922
+offices, 3,131 vectors). Without `DB`, or if D1 fails, `/` uses `suggest()`
+and `/act` uses word matching over the 209 units, and both pages show a
+quiet "Matched by words only (…)" line with the reason.
 
 | Bindings                  | What runs                                                                |
 | ------------------------- | ------------------------------------------------------------------------ |
-| none (today)              | built-in matching, reason "search index not connected (no DB binding)"   |
+| none                      | built-in matching, reason "search index not connected (no DB binding)"   |
 | `DB`                      | D1 FTS5 BM25, reason "VECTORIZE binding is missing"                      |
 | `DB` + `VECTORIZE` + `AI` | BM25 + bge-m3 vectors, fused (RRF), top 20 reranked by bge-reranker-base |
 
 If Workers AI or Vectorize fails (for example the daily free neurons are used
 up), the page falls back to keyword results and shows the error as the reason.
 
-### Owner steps (none of these have been run)
+### Setup steps (run once on 2026-12-25; for a rebuild into a new database)
 
 From the repository root, logged in with `npx wrangler login`:
 

@@ -71,6 +71,11 @@ function LangSwitch() {
           </li>
         ))}
       </ul>
+      {lang !== "en" && (
+        <p className="lang-note" role="note">
+          {t("lang.reviewNote")}
+        </p>
+      )}
     </nav>
   );
 }

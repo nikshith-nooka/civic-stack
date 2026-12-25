@@ -251,3 +251,29 @@ describe("eval: Act questions (eval/act-questions.json)", () => {
     });
   }
 });
+
+test("a failing D1 falls back to built-in matching and says why", async () => {
+  const broken: D1Like = {
+    prepare: () => ({
+      bind: () => ({
+        all: () => Promise.reject(new Error("no such table: authorities")),
+      }),
+    }),
+  };
+  const problem = officeSet.problems[0]!.text;
+  expect(await suggestOffices(problem, { DB: broken })).toEqual({
+    found: suggest(problem, 3),
+    mode: {
+      mode: "keyword-only",
+      reason: "search index failed (no such table: authorities)",
+    },
+  });
+  const act = await searchAct("second appeal ninety days", { DB: broken });
+  expect(act.mode).toEqual({
+    mode: "keyword-only",
+    reason: "search index failed (no such table: authorities)",
+  });
+  expect(act.hits).toEqual(
+    (await searchAct("second appeal ninety days", {})).hits,
+  );
+});

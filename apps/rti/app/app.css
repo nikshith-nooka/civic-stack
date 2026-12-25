@@ -308,6 +308,11 @@ html:lang(te) {
     padding-bottom: 0.75rem;
     font-size: 0.9375rem;
   }
+  .lang-note {
+    margin: 0 0 0.75rem;
+    max-width: 60ch;
+    font-size: 0.875rem;
+  }
   .lang-switch a {
     display: block;
     padding: 0.25rem 0;
