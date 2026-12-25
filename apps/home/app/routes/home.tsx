@@ -76,7 +76,7 @@ const SOURCES = [
     href: "https://rtionline.gov.in/request/allpa.php",
     publisher: "RTI Online, Department of Personnel and Training",
     usedBy: "RTI Saathi",
-    what: "2,923 distinct central public authorities. The page states a total of 2,932; 9 of those are not on it.",
+    what: "2,922 distinct central public authorities. The page states a total of 2,931; 9 of those are not on it.",
     read: "24 December 2026",
   },
   {
@@ -232,7 +232,7 @@ export default function Home() {
                   </li>
                   <li>
                     Get the right central public authority to write to, from the
-                    2,923 listed on RTI Online.
+                    2,922 listed on RTI Online.
                   </li>
                   <li>
                     Get an application in which every legal point quotes the RTI
@@ -368,8 +368,8 @@ export default function Home() {
               <h3>Check it before using it</h3>
               <p>
                 Each list is counted against the total the document states, and
-                differences are written down: RTI Online states 2,932
-                authorities and lists 2,923; the medicine list’s title says
+                differences are written down: RTI Online states 2,931
+                authorities and lists 2,922; the medicine list’s title says
                 2,110 and it has 2,111 rows.
               </p>
             </li>
