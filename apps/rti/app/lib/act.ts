@@ -1,5 +1,6 @@
 import { schema } from "@civic/search";
-import data from "../../../../data/rti-act.json";
+// The import attribute lets scripts/search-index.ts load this file in plain Node.
+import data from "../../../../data/rti-act.json" with { type: "json" };
 
 /** One sub-section, clause or schedule of the RTI Act, in the Act's own words. */
 export interface Unit {
@@ -31,6 +32,9 @@ export function getUnit(id: string): Unit | undefined {
   return byId.get(id);
 }
 
+/** What search indexes for a unit: its heading and its text. */
+export const unitText = (u: Unit) => `${u.heading}\n${u.text}`;
+
 /**
  * Statements that create the FTS5 table and add every unit (heading + text),
  * each insert with bound parameters. On D1:
@@ -45,7 +49,7 @@ export function actStatements(
     { sql: create, params: [] },
     ...act.units.map((u) => ({
       sql: insert,
-      params: [u.id, `${u.heading}\n${u.text}`],
+      params: [u.id, unitText(u)],
     })),
   ];
 }

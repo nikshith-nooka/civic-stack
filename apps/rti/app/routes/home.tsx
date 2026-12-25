@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Form, Link, useNavigation } from "react-router";
 import { Button } from "@civic/ui";
 import { ACKNOWLEDGEMENT } from "../lib/authority";
-import { suggest } from "../lib/authority.server";
+import { type SearchBindings, suggestOffices } from "../lib/search.server";
 import { Cite } from "../components/cite";
 import { appendText, Speak } from "../components/speak";
 import { libText, metaT, useT } from "../i18n/lang";
@@ -17,13 +17,19 @@ export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
 }
 
 // POST, so the problem stays out of the address bar, history and logs.
-export async function action({ request }: Route.ActionArgs) {
+// Hybrid search once the DB binding exists (#53); suggest() until then.
+export async function action({ request, context }: Route.ActionArgs) {
   const problem = String((await request.formData()).get("problem") ?? "")
     .trim()
     .slice(0, 1000);
-  return problem
-    ? { problem, found: suggest(problem) }
-    : { empty: true as const };
+  if (!problem) return { empty: true as const };
+  const env = context.cloudflare.env as unknown as SearchBindings;
+  const { found, mode } = await suggestOffices(problem, env);
+  return {
+    problem,
+    found,
+    keywordOnly: mode?.mode === "keyword-only" ? mode.reason : null,
+  };
 }
 
 const draftLink = (name: string, ministry: string) =>
@@ -34,6 +40,8 @@ export default function Home({ actionData }: Route.ComponentProps) {
   const busy = useNavigation().state === "submitting";
   const problem = useRef<HTMLTextAreaElement>(null);
   const found = actionData && "found" in actionData ? actionData.found : null;
+  const keywordOnly =
+    actionData && "keywordOnly" in actionData ? actionData.keywordOnly : null;
   const [first, ...rest] = found ?? [];
 
   return (
@@ -140,6 +148,11 @@ export default function Home({ actionData }: Route.ComponentProps) {
                 )}
                 <p className="slip__source">{ACKNOWLEDGEMENT}</p>
               </>
+            )}
+            {keywordOnly && (
+              <p className="slip__source">
+                {t("search.keywordOnly", { reason: keywordOnly })}
+              </p>
             )}
           </section>
         )}

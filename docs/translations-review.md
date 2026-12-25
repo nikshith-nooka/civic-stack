@@ -24,7 +24,7 @@ Choices made in the draft, to confirm or change:
 - `lib.*` rows are warnings and status texts that the code produces in
   English; they are shown translated next to the questions and on the case page.
 
-262 strings.
+268 strings.
 
 | Key | English | Hindi (हिन्दी) | Telugu (తెలుగు) |
 |---|---|---|---|
@@ -249,6 +249,12 @@ Choices made in the draft, to confirm or change:
 | `act.cite` | Cite as | हवाला | ఉల్లేఖన |
 | `act.sourceLabel` | Source: | स्रोत: | మూలం: |
 | `act.asOn` | as on 18 November 2025. | 18 नवंबर 2025 तक। | 18 నవంబర్ 2025 నాటికి. |
+| `act.search` | Search the Act | अधिनियम में खोजें | చట్టంలో వెతకండి |
+| `act.searchHint` | In your own words, for example “time limit to reply”. | अपने शब्दों में, जैसे “जवाब देने की समय सीमा”। | మీ మాటల్లో, ఉదాహరణకు “జవాబు ఇవ్వడానికి గడువు”. |
+| `act.searchButton` | Search | खोजें | వెతకండి |
+| `act.results` | Parts of the Act that may answer “{q}” | अधिनियम के वे हिस्से जो “{q}” का जवाब दे सकते हैं | “{q}” కు జవాబు కావచ్చు అనిపించే చట్టంలోని భాగాలు |
+| `act.noResults` | Nothing in the Act matched those words. Try other words, or read the sections below. | इन शब्दों से अधिनियम में कुछ नहीं मिला। दूसरे शब्द आज़माएँ, या नीचे धाराएँ पढ़ें। | ఈ పదాలతో చట్టంలో ఏదీ దొరకలేదు. వేరే పదాలు ప్రయత్నించండి, లేదా కింది సెక్షన్లు చదవండి. |
+| `search.keywordOnly` | Matched by words only ({reason}). | केवल शब्दों से मिलान ({reason})। | పదాల ద్వారా మాత్రమే సరిపోల్చబడింది ({reason}). |
 | `about.title` | About RTI Saathi | RTI साथी के बारे में | RTI సాథీ గురించి |
 | `about.description` | What RTI Saathi is, where its data comes from and what stays on your device. | RTI साथी क्या है, इसका डेटा कहाँ से आता है और क्या आपके डिवाइस पर रहता है। | RTI సాథీ అంటే ఏమిటి, దాని సమాచారం ఎక్కడి నుండి వస్తుంది, మీ పరికరంలో ఏమి ఉంటుంది. |
 | `about.heading` | About RTI Saathi | RTI साथी के बारे में | RTI సాథీ గురించి |

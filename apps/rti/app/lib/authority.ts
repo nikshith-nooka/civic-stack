@@ -1,4 +1,4 @@
-import { type D1Like, keyword } from "@civic/search";
+import type { Hit } from "@civic/search";
 
 /**
  * Problem → public authority. A hand-written table first, then BM25 keyword
@@ -184,14 +184,14 @@ export function words(text: string): string[] {
 /**
  * Up to k suggestions. A state matter is answered with {@link STATE_MESSAGE}
  * alone. Otherwise: table rules, then authorities the problem names outright
- * (every word of the name appears in it), then other keyword search hits.
- * `table` is an FTS5 table made with @civic/search schema(), id = authority id,
- * text = authority name.
+ * (every word of the name appears in it), then other search hits.
+ * `find` searches the authority names (Hit.text = name), e.g. @civic/search
+ * keyword() or search() over an FTS5 table made with schema(). It is not
+ * called when the table already gives k answers.
  */
 export async function findAuthority(
   problem: string,
-  db: D1Like,
-  table: string,
+  find: (query: string) => Promise<Hit[]>,
   k = 3,
 ): Promise<Suggestion[]> {
   const fromRules = fromTable(problem);
@@ -199,9 +199,8 @@ export async function findAuthority(
     return [{ kind: "state", message: STATE_MESSAGE }];
 
   const query = words(problem);
-  const hits = query.length
-    ? await keyword(db, table, query.join(" "), 20)
-    : [];
+  const hits =
+    query.length && fromRules.length < k ? await find(query.join(" ")) : [];
   const said = new Set(query);
   const named = hits.filter((h) => {
     const w = words(h.text);

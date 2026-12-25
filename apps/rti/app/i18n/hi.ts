@@ -263,6 +263,13 @@ export const hi: Record<Key, string> = {
   "act.cite": "हवाला",
   "act.sourceLabel": "स्रोत:",
   "act.asOn": "18 नवंबर 2025 तक।",
+  "act.search": "अधिनियम में खोजें",
+  "act.searchHint": "अपने शब्दों में, जैसे “जवाब देने की समय सीमा”।",
+  "act.searchButton": "खोजें",
+  "act.results": "अधिनियम के वे हिस्से जो “{q}” का जवाब दे सकते हैं",
+  "act.noResults":
+    "इन शब्दों से अधिनियम में कुछ नहीं मिला। दूसरे शब्द आज़माएँ, या नीचे धाराएँ पढ़ें।",
+  "search.keywordOnly": "केवल शब्दों से मिलान ({reason})।",
 
   "about.title": "RTI साथी के बारे में",
   "about.description":

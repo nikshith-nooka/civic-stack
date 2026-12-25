@@ -269,6 +269,13 @@ export const en = {
   "act.cite": "Cite as",
   "act.sourceLabel": "Source:",
   "act.asOn": "as on 18 November 2025.",
+  "act.search": "Search the Act",
+  "act.searchHint": "In your own words, for example “time limit to reply”.",
+  "act.searchButton": "Search",
+  "act.results": "Parts of the Act that may answer “{q}”",
+  "act.noResults":
+    "Nothing in the Act matched those words. Try other words, or read the sections below.",
+  "search.keywordOnly": "Matched by words only ({reason}).",
 
   "about.title": "About RTI Saathi",
   "about.description":

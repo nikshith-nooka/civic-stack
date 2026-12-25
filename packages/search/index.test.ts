@@ -10,6 +10,7 @@ import {
   recallAtK,
   schema,
   search,
+  sqlDump,
   toMatch,
 } from "./index";
 
@@ -67,6 +68,25 @@ describe("toMatch", () => {
     for (const q of ['" OR 1=1', "NEAR(", "*", '"', "fee) OR (x", "'; DROP"]) {
       await expect(keyword(db, "docs", q, 5)).resolves.toBeInstanceOf(Array);
     }
+  });
+});
+
+describe("sqlDump", () => {
+  test("loads into SQLite with hostile text kept verbatim", async () => {
+    const rows = [
+      { id: "s7(1)", text: 'it\'s "quoted"; DROP TABLE x; --\nline two' },
+      { id: "8", text: "सूचना का अधिकार" },
+    ];
+    const db = new DatabaseSync(":memory:");
+    db.exec(sqlDump("docs", rows));
+    expect(db.prepare("SELECT id, text FROM docs").all()).toEqual(
+      rows.map((r) => ({ ...r })),
+    );
+  });
+
+  test("refuses NUL and unsafe table names", () => {
+    expect(() => sqlDump("docs", [{ id: "a", text: "x\0y" }])).toThrow("NUL");
+    expect(() => sqlDump("docs;", [])).toThrow("Invalid table name");
   });
 });
 
@@ -207,6 +227,23 @@ describe("search", () => {
       mode: "keyword-only",
       reason: "index not found",
     });
+  });
+
+  test("passes the namespace to Vectorize", async () => {
+    const seen: unknown[] = [];
+    await search(
+      {
+        AI: ai,
+        VECTORIZE: {
+          query: async (_v, options) => {
+            seen.push(options);
+            return { matches: [] };
+          },
+        },
+      },
+      { db, table: "docs", query: "fee", namespace: "act" },
+    );
+    expect(seen).toEqual([{ topK: 20, namespace: "act" }]);
   });
 
   test("D1 errors are not swallowed", async () => {

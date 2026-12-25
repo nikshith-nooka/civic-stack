@@ -449,6 +449,29 @@ html:lang(te) {
   .ask textarea[aria-invalid="true"] {
     border-color: var(--danger);
   }
+  .ask input[type="search"] {
+    flex: 1 1 16rem;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 1.125rem;
+  }
+  /* Act search results: citation, heading, the opening words. */
+  .act-hits {
+    max-width: 46rem;
+    margin-block: 1.5rem 2rem;
+  }
+  .act-hits ol {
+    display: grid;
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+  .act-hits p {
+    margin-top: 0.25rem;
+    color: var(--muted);
+  }
   .ask__row {
     display: flex;
     flex-wrap: wrap;

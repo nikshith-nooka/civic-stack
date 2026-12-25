@@ -26,4 +26,11 @@
   // add the binding below with its id, and set REMINDER_BACKEND to "cron".
   //   "d1_databases": [{ "binding": "REMINDERS_DB", "database_name": "civic-reminders", "database_id": "<id>" }],
   "triggers": { "crons": ["*/15 * * * *"] },
+  // Hybrid search for `/` and `/act` (#53): off until the owner approves the
+  // D1 database and Vectorize index (steps in apps/rti/README.md). With these
+  // commented out the pages use the built-in matching and say so. DB alone
+  // gives BM25 keyword search; DB + VECTORIZE (+ the AI binding above) gives
+  // keyword + bge-m3 + bge-reranker-base.
+  //   "d1_databases": [{ "binding": "DB", "database_name": "civic-rti", "database_id": "<id from wrangler d1 create>" }],
+  //   "vectorize": [{ "binding": "VECTORIZE", "index_name": "civic-rti" }],
 }

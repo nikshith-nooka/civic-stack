@@ -187,6 +187,23 @@ test.describe("without JavaScript", () => {
     ).toBeVisible();
   });
 
+  test("the Act search works without JavaScript and says how it matched", async ({
+    page,
+  }) => {
+    await page.goto("/act");
+    await page.getByLabel("Search the Act").fill("second appeal ninety days");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page).toHaveURL(/\?q=second/);
+    await page
+      .getByRole("link", { name: "Right to Information Act, 2005, s. 19(3)" })
+      .click();
+    await expect(page.locator(".act-text")).toContainText("ninety days");
+    await page.goBack();
+    await expect(
+      page.getByText("Matched by words only (search index not connected"),
+    ).toBeVisible();
+  });
+
   test("the Act reads without JavaScript", async ({ page }) => {
     await page.goto("/act");
     await page.getByRole("link", { name: "7(1)", exact: true }).click();
@@ -298,6 +315,7 @@ const PAGES: [string, (page: Page) => Promise<unknown>][] = [
     },
   ],
   ["act", (p) => p.goto("/act")],
+  ["act-search", (p) => p.goto("/act?q=second+appeal+ninety+days")],
   ["act-unit", (p) => p.goto("/act/s7(1)")],
   ["about", (p) => p.goto("/about")],
   ["not-found", (p) => p.goto("/nope")],
