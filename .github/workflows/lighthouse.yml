@@ -1,0 +1,58 @@
+name: Lighthouse
+
+# Mobile Lighthouse, three runs per page, on the production builds served as in
+# playwright.prod.config.ts. Thresholds are in lighthouserc.json. Reports are
+# kept as a workflow artifact only; nothing goes to public storage.
+
+on:
+  pull_request:
+    paths:
+      - apps/rti/**
+      - apps/home/**
+      - packages/ui/**
+      - lighthouserc.json
+      - .github/workflows/lighthouse.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @civic/rti && npm run build -w @civic/home
+      # One at a time: started together, both previews want the same inspector port.
+      - name: Serve the builds
+        run: |
+          for app in home:4176 rti:4174; do
+            name=${app%:*} port=${app#*:}
+            npm exec -w "@civic/$name" -- vite preview --port "$port" --strictPort > "preview-$name.log" 2>&1 &
+            for _ in $(seq 60); do curl -sf -o /dev/null "http://localhost:$port/" && break; sleep 1; done
+            curl -sf -o /dev/null "http://localhost:$port/" || { cat "preview-$name.log"; exit 1; }
+          done
+      - run: npx --yes @lhci/cli@0.18.0 collect
+      - run: npx --yes @lhci/cli@0.18.0 assert
+      - if: always()
+        run: |
+          npx --yes @lhci/cli@0.18.0 upload
+          {
+            echo "| Page | Performance | Accessibility | Best practices |"
+            echo "|---|---|---|---|"
+            jq -r '.[] | select(.isRepresentativeRun) | "| \(.url) | \(.summary.performance) | \(.summary.accessibility) | \(.summary["best-practices"]) |"' lighthouse-report/manifest.json
+          } >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-report
+          path: lighthouse-report/
+          retention-days: 14
