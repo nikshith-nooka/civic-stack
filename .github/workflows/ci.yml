@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prettier --check .
+      # e2e/ sits outside the turbo workspaces, so lint it directly.
+      - run: npx eslint e2e
       - run: npm audit --omit=dev --audit-level=high
       # On PRs only packages changed since the base branch run; main runs everything.
       - run: npx turbo run typecheck lint test build ${{ github.event_name == 'pull_request' && '--affected' || '' }}

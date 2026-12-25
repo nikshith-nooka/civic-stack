@@ -13,8 +13,8 @@ import {
 // and axe at 390/1280 in light and dark. SCREENSHOTS=1 also writes
 // docs/screenshots/rti/<page>-<width>-<scheme>.png.
 
-test.beforeEach(({}, info) => {
-  test.skip(info.project.name !== "rti", "RTI app only");
+test.beforeEach(() => {
+  test.skip(test.info().project.name !== "rti", "RTI app only");
 });
 
 async function pdfFrom(page: Page, name: string) {
