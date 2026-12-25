@@ -1,11 +1,11 @@
 {
   "meta": {
     "source_url": "https://rtionline.gov.in/request/allpa.php?pageid=1679091c5a880faf6fb5e6087eb1b2dc",
-    "fetched_on": "2026-12-24",
-    "sha256": "a5e4d21be657cc799324067d9b0569824cfe09939759d0cf73c0c3e26f8d4918",
-    "stated_total": 2932,
-    "table_rows": 3130,
-    "parsed_total": 2923,
+    "fetched_on": "2026-12-25",
+    "sha256": "ff4cbe50a1f441009d3ca1e65552bbdcf03c40af66891ce119aa36cd970679d3",
+    "stated_total": 2931,
+    "table_rows": 3129,
+    "parsed_total": 2922,
     "acknowledgement": "Source: RTI Online, Department of Personnel and Training, Government of India (rtionline.gov.in)"
   },
   "authorities": [
@@ -1475,11 +1475,6 @@
       "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
     },
     {
-      "id": 3280,
-      "name": "Animal Quarantine and Certification Services,Bangalore",
-      "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
-    },
-    {
       "id": 648,
       "name": "Animal Quarantine and Certification Services,Chennai",
       "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
@@ -1550,16 +1545,6 @@
       "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
     },
     {
-      "id": 641,
-      "name": "Central Cattle Breeding Farm,Hesserghatta",
-      "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
-    },
-    {
-      "id": 647,
-      "name": "Central Frozen Semen Production & Training Instt., Hesserghatta",
-      "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
-    },
-    {
       "id": 634,
       "name": "Central Herd Registration Scheme, Ahmedabad",
       "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
@@ -1600,11 +1585,6 @@
       "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
     },
     {
-      "id": 666,
-      "name": "Central Poultry Devlopment Organization,Hessarghatta",
-      "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
-    },
-    {
       "id": 667,
       "name": "Central Poultry Performing Testing Centre, Gurgoan",
       "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
@@ -1612,6 +1592,11 @@
     {
       "id": 662,
       "name": "Central Sheep Breeding Farm,Hissar",
+      "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
+    },
+    {
+      "id": 4469,
+      "name": "Centre of Excellence for Animal Husbandry (CEAH), Hessarghatta, DAHD (Admin-I)",
       "ministry": "Department of Animal Husbandry, Dairying and Fisheries"
     },
     {
@@ -2325,11 +2310,6 @@
       "ministry": "Department of Defence"
     },
     {
-      "id": 698,
-      "name": "Armed Forces Films & Photo Division",
-      "ministry": "Department of Defence"
-    },
-    {
       "id": 688,
       "name": "Border Road Organisation",
       "ministry": "Department of Defence"
@@ -2655,11 +2635,6 @@
       "ministry": "Department of Defence"
     },
     {
-      "id": 699,
-      "name": "College of Defence Management",
-      "ministry": "Department of Defence"
-    },
-    {
       "id": 3408,
       "name": "Controller General of Defence Accounts (CGDA)",
       "ministry": "Department of Defence"
@@ -2855,11 +2830,6 @@
       "ministry": "Department of Defence"
     },
     {
-      "id": 711,
-      "name": "Defence Services Staff College",
-      "ministry": "Department of Defence"
-    },
-    {
       "id": 34,
       "name": "Department of Defence",
       "ministry": "Department of Defence"
@@ -2922,11 +2892,6 @@
     {
       "id": 4023,
       "name": "Metal and Steel Factory, Ishapore",
-      "ministry": "Department of Defence"
-    },
-    {
-      "id": 689,
-      "name": "Military Engineer Services",
       "ministry": "Department of Defence"
     },
     {
@@ -3157,11 +3122,6 @@
     {
       "id": 710,
       "name": "Services Sports Control Board (SSCB)",
-      "ministry": "Department of Defence"
-    },
-    {
-      "id": 694,
-      "name": "Weapons and Electronics Systems Engineering Establishment",
       "ministry": "Department of Defence"
     },
     {
@@ -5305,8 +5265,28 @@
       "ministry": "Department of Legal Affairs"
     },
     {
+      "id": 698,
+      "name": "Armed Forces Films & Photo Division",
+      "ministry": "Department of Military Affairs"
+    },
+    {
+      "id": 699,
+      "name": "College of Defence Management",
+      "ministry": "Department of Military Affairs"
+    },
+    {
+      "id": 711,
+      "name": "Defence Services Staff College",
+      "ministry": "Department of Military Affairs"
+    },
+    {
       "id": 3775,
       "name": "Department of Military Affairs",
+      "ministry": "Department of Military Affairs"
+    },
+    {
+      "id": 4470,
+      "name": "HQ Integrated Defence Staff (HQ IDS)",
       "ministry": "Department of Military Affairs"
     },
     {
@@ -5322,6 +5302,16 @@
     {
       "id": 683,
       "name": "Indian Navy",
+      "ministry": "Department of Military Affairs"
+    },
+    {
+      "id": 689,
+      "name": "Military Engineer Services",
+      "ministry": "Department of Military Affairs"
+    },
+    {
+      "id": 694,
+      "name": "Weapons and Electronics Systems Engineering Establishment",
       "ministry": "Department of Military Affairs"
     },
     {
@@ -7902,6 +7892,11 @@
     {
       "id": 1029,
       "name": "National Centre for Polar and Ocean Research",
+      "ministry": "Ministry of Earth Sciences"
+    },
+    {
+      "id": 4471,
+      "name": "National Centre for Seismology (NCS)",
       "ministry": "Ministry of Earth Sciences"
     },
     {
