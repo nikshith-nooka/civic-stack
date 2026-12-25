@@ -9,6 +9,7 @@ import { corpus, embedAll } from "../../scripts/search-index";
 import { act, unitText } from "./act";
 import { suggest } from "./authority.server";
 import {
+  DB_FAILED,
   NO_DB,
   searchAct,
   type SearchBindings,
@@ -265,13 +266,13 @@ test("a failing D1 falls back to built-in matching and says why", async () => {
     found: suggest(problem, 3),
     mode: {
       mode: "keyword-only",
-      reason: "search index failed (no such table: authorities)",
+      reason: DB_FAILED,
     },
   });
   const act = await searchAct("second appeal ninety days", { DB: broken });
   expect(act.mode).toEqual({
     mode: "keyword-only",
-    reason: "search index failed (no such table: authorities)",
+    reason: DB_FAILED,
   });
   expect(act.hits).toEqual(
     (await searchAct("second appeal ninety days", {})).hits,
