@@ -45,7 +45,7 @@ export default function Home({ actionData }: Route.ComponentProps) {
   const [first, ...rest] = found ?? [];
 
   return (
-    <main id="main" className="page">
+    <main id="main" className="page home">
       <h1 className="home__question">{t("home.heading")}</h1>
       <p className="page__lede">{t("home.lede")}</p>
 

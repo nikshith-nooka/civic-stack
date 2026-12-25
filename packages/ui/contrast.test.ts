@@ -48,6 +48,21 @@ const pairs: Record<string, Array<[string, string, number]>> = {
     ["accent", "bg", 3],
     ["border", "bg", 3],
     ["focus", "bg", 3],
+    // Stamp-violet text on white, and the carbon strips.
+    ["accent", "surface", 4.5],
+    ["on-desk", "desk", 4.5],
+    // Each part of the site is on its own paper: every ink on every paper.
+    ...["inland", "receipt", "notesheet", "cover"].flatMap(
+      (paper): Array<[string, string, number]> => [
+        ["fg", paper, 4.5],
+        ["muted", paper, 4.5],
+        ["link", paper, 4.5],
+        ["danger", paper, 4.5],
+        ["accent", paper, 4.5],
+        ["border", paper, 3],
+        ["focus", paper, 3],
+      ],
+    ),
   ],
 };
 

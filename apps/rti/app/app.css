@@ -2,16 +2,33 @@
 @import "@civic/ui/ui.css";
 
 /* Self-hosted OFL fonts (licences in public/fonts). Latin, Devanagari and
-   Telugu subsets only; unicode-range ranges from @fontsource 5.3. */
+   Telugu subsets only; files and unicode-range ranges from @fontsource 5.3. */
 @font-face {
-  font-family: "Bricolage Grotesque";
-  font-weight: 700;
+  font-family: "Anek Latin";
+  font-weight: 800;
   font-display: swap;
-  src: url("/fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2");
+  src: url("/fonts/anek-latin-latin-800-normal.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
     U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Anek Devanagari";
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/anek-devanagari-devanagari-800-normal.woff2") format("woff2");
+  unicode-range:
+    U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0,
+    U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A;
+}
+@font-face {
+  font-family: "Anek Telugu";
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/anek-telugu-telugu-800-normal.woff2") format("woff2");
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
 }
 @font-face {
   font-family: "Noto Sans";
@@ -83,13 +100,14 @@
 /* Metric-matched fallbacks (from @capsizecss/metrics) so the swap doesn't
    move text. ponytail: matched to Arial/Times only; Android has neither, add a
    Roboto-matched face if CLS shows up there. */
+/* Anek Latin 800: hhea 1800/-400 of 2000; width measured against Arial. */
 @font-face {
-  font-family: "Bricolage Grotesque Fallback";
+  font-family: "Anek Fallback";
   src: local("Arial"), local("ArialMT");
-  ascent-override: 88.2116%;
-  descent-override: 25.6098%;
+  ascent-override: 88.2%;
+  descent-override: 19.6%;
   line-gap-override: 0%;
-  size-adjust: 105.4283%;
+  size-adjust: 102.04%;
 }
 @font-face {
   font-family: "Noto Sans Fallback";
@@ -112,60 +130,96 @@
   --font-sans:
     "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu",
     "Noto Sans Fallback", sans-serif;
+  /* One heading voice in all three scripts: Anek (Ek Type) is drawn as a
+     family across Latin, Devanagari and Telugu. */
   --font-display:
-    "Bricolage Grotesque", "Noto Sans Devanagari", "Noto Sans Telugu",
-    "Bricolage Grotesque Fallback", sans-serif;
+    "Anek Latin", "Anek Devanagari", "Anek Telugu", "Anek Fallback", sans-serif;
   --font-serif: "Noto Serif", "Noto Serif Fallback", serif;
 }
 
-/* Hindi and Telugu: the script's own Noto first, and no Bricolage (it has no
-   Indic letters, so headings would mix two typefaces). */
+/* Hindi and Telugu: the script's own Noto first for body text. */
 html:lang(hi) {
   --font-sans:
     "Noto Sans Devanagari", "Noto Sans", "Noto Sans Fallback", sans-serif;
-  --font-display: var(--font-sans);
 }
 html:lang(te) {
   --font-sans:
     "Noto Sans Telugu", "Noto Sans", "Noto Sans Fallback", sans-serif;
-  --font-display: var(--font-sans);
 }
 
-/* The government file: palette from docs/PLAN.md section 6. */
+/*
+ * Office stationery. Four papers, one per part of the site, with carbon paper
+ * between them, and three inks.
+ *   inland     the blue of an inland letter: writing (/, /draft)
+ *   receipt    the pink of an acknowledgement slip: my applications (/cases)
+ *   notesheet  the green of a file's note sheet: the Act (/act)
+ *   cover      the buff of a file cover: about, and anything else
+ *   letter     white bond: every sheet you write on
+ *   desk       carbon paper: the strips above and below the page
+ * packages/ui/contrast.test.ts checks every ink on every paper. Keep all the
+ * dark values in the one block below (the test reads the first dark block).
+ */
 :root {
   color-scheme: light dark;
-  --paper: #fbfbf8;
-  --board: #cdb891;
-  --ink: #1f3a93;
-  --stamp: #5b2a86;
-  --tape: #901f18; /* plan #B3261E: 3.38:1 on file board, darkened to pass 4.5 */
-  --carbon: #1b1b1f;
+  --letter: #fcfcf7;
+  --inland: #a9d4f3;
+  --receipt: #f8bccb;
+  --notesheet: #bbe2b6;
+  --cover: #e5c98c;
+  --desk: #211d42;
+  --on-desk: #f1effa;
+  --carbon: #1b1838;
+  --ink: #1a379e; /* ballpoint blue: links, and the person's own words */
+  --stamp: #55239a; /* stamp-pad violet: actions and status */
+  --tape: #971616; /* red tape: overdue, delete, the margin rule */
 
-  --bg: var(--paper);
+  --bg: var(--inland);
   --fg: var(--carbon);
-  --muted: #55555e;
-  --border: #77777f;
-  --surface: var(--board);
+  --muted: #45435c;
+  --border: #66647e;
+  --surface: var(--letter);
   --link: var(--ink);
   --accent: var(--stamp);
-  --on-accent: var(--paper);
+  --on-accent: var(--letter);
   --danger: var(--tape);
   --focus: var(--ink);
-  --radius: 0.25rem;
+  --radius: 0.1875rem;
+  /* A sheet lying on the page: a tight contact shadow, not a glow. */
+  --lift: 0 1px 0 rgb(27 24 56 / 0.1), 0 16px 22px -18px rgb(27 24 56 / 0.6);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #17171b;
-    --board: #3d3423;
-    --ink: #a3b6f2;
-    --stamp: #c9a6ec;
-    --tape: #ff8a7f;
-    --carbon: #ecebe6;
-    --muted: #a9a9b2;
-    --border: #8b8b94;
-    --on-accent: #17171b;
+    --letter: #22212e;
+    --inland: #14304a;
+    --receipt: #47202d;
+    --notesheet: #1a3a24;
+    --cover: #3d3220;
+    --desk: #0e0d1a;
+    --on-desk: #eceaf5;
+    --carbon: #eceaf5;
+    --ink: #b3c5ff;
+    --stamp: #d3b9ff;
+    --tape: #ffa59b;
+    --muted: #bcbacc;
+    --border: #9896ae;
+    --on-accent: #17152a;
+    --lift: 0 1px 0 rgb(0 0 0 / 0.4), 0 16px 22px -18px rgb(0 0 0 / 0.9);
   }
+}
+
+/* The paper under the page (root.tsx sets data-paper from the address). */
+body[data-paper="inland"] {
+  --ground: var(--inland);
+}
+body[data-paper="receipt"] {
+  --ground: var(--receipt);
+}
+body[data-paper="notesheet"] {
+  --ground: var(--notesheet);
+}
+body[data-paper="cover"] {
+  --ground: var(--cover);
 }
 
 /* ------------------------------------------------------------------ base */
@@ -177,7 +231,7 @@ html:lang(te) {
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    background: var(--bg);
+    background: var(--ground, var(--bg));
     color: var(--fg);
     font-family: var(--font-sans);
     line-height: 1.55;
@@ -186,8 +240,9 @@ html:lang(te) {
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 700;
-    line-height: 1.15;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
   p {
@@ -216,22 +271,25 @@ html:lang(te) {
 
 /* ------------------------------------------------------------ components */
 @layer components {
-  /* Links styled as buttons. */
+  /* Buttons and blanks are white bond on whatever paper is underneath. */
   a.ui-button {
     text-decoration: none;
   }
   .ui-button--primary:hover {
     background: color-mix(in srgb, var(--accent) 86%, var(--fg));
   }
+  .ui-button--secondary {
+    background: var(--surface);
+  }
   .ui-button--secondary:hover {
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
   }
   .button--danger {
     border-color: var(--tape);
     color: var(--tape);
   }
   .button--danger:hover {
-    background: color-mix(in srgb, var(--tape) 10%, transparent);
+    background: color-mix(in srgb, var(--tape) 10%, var(--surface));
   }
   .text-button {
     min-height: 2.75rem;
@@ -245,6 +303,7 @@ html:lang(te) {
     justify-self: start;
   }
 
+  .ui-field input,
   .ui-field textarea,
   .ui-field select,
   .ui-field input[type="date"],
@@ -253,14 +312,33 @@ html:lang(te) {
     padding: 0.5rem 0.75rem;
     border: 2px solid var(--border);
     border-radius: var(--radius);
-    background: var(--bg);
+    background: var(--surface);
     color: var(--fg);
   }
   .ui-field input[type="file"] {
+    max-width: 100%;
     padding: 0.375rem;
+  }
+  .ui-field {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
   }
   .ui-field > span {
     font-weight: 600;
+  }
+  .ui-dialog {
+    background: var(--surface);
+    box-shadow: var(--lift);
+  }
+  .ui-dialog h2 {
+    font-size: 1.5rem;
+  }
+  .ui-skip-link:focus {
+    background: var(--surface);
+  }
+  .ui-toast__message {
+    background: var(--desk);
+    color: var(--on-desk);
   }
   .check {
     display: flex;
@@ -269,6 +347,7 @@ html:lang(te) {
     min-height: 2.75rem;
   }
   .check input {
+    flex: none;
     width: 1.25rem;
     height: 1.25rem;
     accent-color: var(--stamp);
@@ -276,86 +355,150 @@ html:lang(te) {
   .note {
     padding: 0.5rem 0.75rem;
     border-left: 3px solid var(--ink);
-    background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+    background: var(--surface);
   }
 
-  /* The folder tab: the site name and the tabs of the file. */
+  /* The carbon strip, the name pasted on it, and the index tabs of the four
+     papers. The tab of the paper you are on is taller and runs into the page. */
   .file-tab {
-    background: var(--board);
-    color: var(--fg);
+    background: var(--desk);
+    color: var(--on-desk);
+  }
+  .file-tab :focus-visible,
+  .desk :focus-visible,
+  .site-footer :focus-visible {
+    outline-color: var(--on-desk);
   }
   .file-tab__inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 0.25rem 1.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 0.5rem 2rem;
     max-width: 76rem;
     margin: 0 auto;
-    padding: 0.875rem 1.25rem 0;
+    padding: 1rem 1.25rem 0;
   }
   .file-tab__name {
-    padding-bottom: 0.75rem;
-    color: inherit;
+    align-self: start;
+    padding: 0.125rem 0.625rem 0;
+    background: var(--letter);
+    color: var(--fg);
     font-family: var(--font-display);
-    font-size: 1.375rem;
-    font-weight: 700;
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.3;
     text-decoration: none;
+    transform: rotate(-2deg);
   }
   .lang-switch {
     display: flex;
-    gap: 0.75rem;
-    padding-bottom: 0.75rem;
+    gap: 1rem;
     font-size: 0.9375rem;
-  }
-  .lang-note {
-    margin: 0 0 0.75rem;
-    max-width: 60ch;
-    font-size: 0.875rem;
   }
   .lang-switch a {
     display: block;
-    padding: 0.25rem 0;
+    padding: 0.5rem 0;
     color: inherit;
   }
   .lang-switch a[aria-current="true"] {
     font-weight: 600;
     text-decoration: none;
   }
+  .lang-note {
+    max-width: 60ch;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+  }
+  .file-tab__tabs {
+    align-self: end;
+    max-width: 100%;
+  }
   .file-tab__nav {
     display: flex;
     flex-wrap: wrap;
-    margin: 0 -0.5rem;
-    font-size: 0.9375rem;
-  }
-  @media (min-width: 40rem) {
-    .file-tab__nav {
-      font-size: 1rem;
-    }
-    .file-tab__nav a {
-      padding-inline: 0.75rem;
-    }
+    align-items: flex-end;
+    gap: 0 0.1875rem;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
   }
   .file-tab__nav a {
-    display: block;
-    padding: 0.625rem 0.5rem;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.5625rem;
     border-radius: 0.5rem 0.5rem 0 0;
-    color: inherit;
+    background: var(--tab);
+    color: var(--fg);
     font-weight: 600;
     text-decoration: none;
   }
   .file-tab__nav a:hover {
     text-decoration: underline;
   }
-  .file-tab__nav a[aria-current="page"] {
-    background: var(--paper);
+  body[data-paper="inland"] .file-tab__nav [data-paper="inland"],
+  body[data-paper="receipt"] .file-tab__nav [data-paper="receipt"],
+  body[data-paper="notesheet"] .file-tab__nav [data-paper="notesheet"],
+  body[data-paper="cover"] .file-tab__nav a[aria-current="page"] {
+    min-height: 3.25rem;
+  }
+  .file-tab__nav [data-paper="inland"] {
+    --tab: var(--inland);
+  }
+  .file-tab__nav [data-paper="receipt"] {
+    --tab: var(--receipt);
+  }
+  .file-tab__nav [data-paper="notesheet"] {
+    --tab: var(--notesheet);
+  }
+  .file-tab__nav [data-paper="cover"] {
+    --tab: var(--cover);
+  }
+  /* The smallest phones: all four tabs still in one row. */
+  @media (max-width: 22.49rem) {
+    .file-tab__nav {
+      gap: 0 0.125rem;
+      font-size: 0.8125rem;
+    }
+    .file-tab__nav a {
+      padding-inline: 0.375rem;
+    }
+  }
+  @media (min-width: 40rem) {
+    .file-tab__nav {
+      gap: 0 0.375rem;
+      font-size: 1rem;
+    }
+    .file-tab__nav a {
+      padding-inline: 1.125rem;
+    }
+  }
+  @media (min-width: 56rem) {
+    .file-tab__inner {
+      grid-template-columns: auto minmax(0, 1fr);
+      padding-top: 1.25rem;
+    }
+    .file-tab__name {
+      font-size: 1.75rem;
+    }
+    .file-tab__lang {
+      display: grid;
+      justify-items: end;
+      justify-self: end;
+      text-align: right;
+    }
+    .file-tab__tabs {
+      grid-area: 2 / 1 / auto / -1;
+    }
   }
 
   .site-footer {
     margin-top: auto;
-    border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
-    color: var(--muted);
+    background: var(--desk);
+    color: var(--on-desk);
     font-size: 0.875rem;
+  }
+  .site-footer a {
+    color: inherit;
   }
   .site-footer p {
     max-width: 76rem;
@@ -375,8 +518,9 @@ html:lang(te) {
   }
   .page__title {
     margin-bottom: 0.75rem;
-    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
-    letter-spacing: -0.01em;
+    font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.015em;
   }
   .page__lede {
     max-width: 62ch;
@@ -384,43 +528,92 @@ html:lang(te) {
     font-size: 1.125rem;
   }
 
-  /* Home: the question is the hero. */
+  /* Home: the question, then the letter you answer it on. */
   .home__question {
-    max-width: 15ch;
-    margin: 1rem 0 1rem;
-    font-size: clamp(2.5rem, 1.2rem + 6vw, 5rem);
-    line-height: 0.98;
-    letter-spacing: -0.025em;
+    max-width: 12ch;
+    margin: 0.5rem 0 1.25rem;
+    font-size: clamp(3.25rem, 1.1rem + 9.6vw, 7.5rem);
+    line-height: 0.88;
+    letter-spacing: -0.03em;
   }
   :lang(hi) .home__question,
   :lang(te) .home__question {
-    max-width: 18ch;
-    font-size: clamp(2.25rem, 1.2rem + 5vw, 4.25rem);
+    max-width: 14ch;
+    font-size: clamp(2.5rem, 1.1rem + 6.4vw, 5.25rem);
+    line-height: 1.3;
+    letter-spacing: normal;
+  }
+  :lang(hi) .page__title,
+  :lang(te) .page__title {
     line-height: 1.35;
     letter-spacing: normal;
   }
+  .home > .page__lede {
+    font-size: 1.25rem;
+  }
+  @media (min-width: 64rem) {
+    .home {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      /* the last row takes what the note sheet needs beyond the letter */
+      grid-template-rows: repeat(5, auto) 1fr;
+      column-gap: 3.5rem;
+      align-items: start;
+    }
+    .home > * {
+      grid-column: 1;
+    }
+    .home > .home__question,
+    .home > .page__lede {
+      grid-column: 1 / -1;
+    }
+    .home > .home__question {
+      max-width: 20ch;
+    }
+    .home > .notings {
+      grid-area: 3 / 2 / 7 / auto;
+      margin-top: 1.5rem;
+      transform: rotate(0.5deg);
+    }
+  }
+
+  /* A form is a sheet of white bond. */
   .ask {
     display: grid;
     gap: 0.5rem;
     max-width: 46rem;
+    padding: 1.25rem 1.25rem 1.5rem;
+    background: var(--surface);
+    box-shadow: var(--lift);
+  }
+  @media (min-width: 40rem) {
+    .ask {
+      padding: 1.75rem 2rem 2rem;
+    }
   }
   .ask__label {
-    font-weight: 600;
-    font-size: 1.125rem;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  :lang(hi) .ask__label,
+  :lang(te) .ask__label {
+    line-height: 1.45;
   }
   .ask__hint {
     color: var(--muted);
   }
-  /* A ruled form line, as on a printed government form. */
+  /* Ruled lines to write on, in ballpoint. */
   .ask textarea {
     padding: 0 0.75rem;
     border: 2px solid var(--border);
     border-radius: var(--radius);
-    background: var(--bg)
+    background: var(--surface)
       repeating-linear-gradient(
         to bottom,
         transparent 0 calc(2.25rem - 1px),
-        color-mix(in srgb, var(--ink) 22%, transparent) calc(2.25rem - 1px)
+        color-mix(in srgb, var(--ink) 30%, transparent) calc(2.25rem - 1px)
           2.25rem
       )
       local;
@@ -456,10 +649,11 @@ html:lang(te) {
   }
   .ask input[type="search"] {
     flex: 1 1 16rem;
+    min-height: 2.75rem;
     padding: 0.5rem 0.75rem;
     border: 2px solid var(--border);
     border-radius: var(--radius);
-    background: var(--bg);
+    background: var(--surface);
     color: var(--ink);
     font-size: 1.125rem;
   }
@@ -489,30 +683,50 @@ html:lang(te) {
     font-size: 0.875rem;
   }
 
-  /* The office to write to, as a slip clipped into the file. */
+  /* The office to write to: a pink slip torn off along its perforation. */
   .slip {
+    position: relative;
     display: grid;
     justify-items: start;
     gap: 0.5rem;
-    max-width: 46rem;
-    margin-top: 2rem;
-    padding: 1.5rem;
-    border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-    border-left: 0.5rem solid var(--board);
-    background: var(--paper);
-    box-shadow: 0 10px 24px -16px rgb(60 40 0 / 0.45);
+    max-width: 44rem;
+    margin: 1.75rem 0 0.5rem;
+    padding: 2rem 1.25rem 1.5rem;
+    background: var(--receipt);
+    box-shadow: var(--lift);
+    animation: slip-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .slip::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0.5rem;
+    background: radial-gradient(
+        circle at 50% 0,
+        var(--ground, var(--bg)) 0.3rem,
+        transparent 0.33rem
+      )
+      0 0 / 1rem 100% repeat-x;
+  }
+  @media (min-width: 40rem) {
+    .slip {
+      margin-left: 2rem;
+      padding-inline: 2rem;
+      transform: rotate(-0.7deg);
+    }
   }
   .slip__label {
     color: var(--muted);
   }
   .slip__office {
-    font-size: 1.75rem;
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    line-height: 1.05;
   }
   .slip__lead {
-    font-size: 1.25rem;
+    font-size: 1.375rem;
   }
   .slip .ui-button {
-    margin-top: 0.5rem;
+    margin-block: 0.5rem;
   }
   .slip__others {
     display: grid;
@@ -527,29 +741,40 @@ html:lang(te) {
     margin-top: 1.5rem;
   }
 
-  /* File notings: a margin rule down the left, as on a notesheet. */
+  /* File notings: a green note sheet with its red margin and punch holes. */
   .notings {
-    margin-top: 3.5rem;
-    padding-top: 2rem;
-    border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+    position: relative;
+    margin-top: 3rem;
+    padding: 1.5rem 1.25rem 1.75rem 3.5rem;
+    background: var(--notesheet);
+    box-shadow: var(--lift);
+  }
+  .notings::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 2.5rem;
+    width: 4px;
+    border-inline: 1px solid var(--tape);
+  }
+  .notings::after {
+    content: "";
+    position: absolute;
+    top: 2rem;
+    left: 0.875rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--ground, var(--bg));
+    box-shadow: 0 5rem 0 var(--ground, var(--bg));
   }
   .notings h2 {
-    margin-bottom: 1.25rem;
-    font-size: 1.5rem;
-  }
-  .notings ul {
-    display: grid;
-    gap: 1.25rem 2.5rem;
-  }
-  @media (min-width: 48rem) {
-    .notings ul {
-      grid-template-columns: 1fr 1fr;
-    }
+    margin-bottom: 1rem;
+    font-size: 1.625rem;
   }
   .notings li {
     max-width: 52ch;
-    padding-left: 1rem;
-    border-left: 2px solid var(--board);
+    padding-block: 0.875rem;
+    border-top: 1px solid color-mix(in srgb, var(--fg) 28%, transparent);
   }
   .notings__cites {
     display: flex;
@@ -589,14 +814,19 @@ html:lang(te) {
     min-width: 0;
     padding: 1.25rem 0 1.5rem;
     border: 0;
-    border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+    border-top: 2px solid var(--fg);
   }
   .group legend {
     float: left; /* keeps the legend inside the grid's flow */
     width: 100%;
     font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: 1.625rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  :lang(hi) .group legend,
+  :lang(te) .group legend {
+    line-height: 1.45;
   }
   .group[data-active="true"] legend {
     color: var(--ink);
@@ -614,8 +844,10 @@ html:lang(te) {
     display: grid;
   }
 
+  /* The sheet lies on carbon paper. */
   .desk {
-    background: var(--board);
+    background: var(--desk);
+    color: var(--on-desk);
   }
   .desk__body {
     display: flex;
@@ -633,7 +865,16 @@ html:lang(te) {
     flex-wrap: wrap;
     gap: 0.75rem;
     padding: 0.75rem 1rem;
-    border-top: 1px solid color-mix(in srgb, var(--fg) 15%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--on-desk) 30%, transparent);
+  }
+  .desk .ui-button {
+    border-color: var(--on-desk);
+    background: transparent;
+    color: var(--on-desk);
+  }
+  .desk .ui-button--primary {
+    background: var(--on-desk);
+    color: var(--desk);
   }
   .desk__handle {
     display: none;
@@ -673,7 +914,7 @@ html:lang(te) {
       flex-direction: column;
       max-height: 88dvh;
       border-radius: 1rem 1rem 0 0;
-      box-shadow: 0 -8px 24px -12px rgb(40 30 0 / 0.5);
+      box-shadow: 0 -8px 24px -12px rgb(27 24 56 / 0.7);
       transform: translateY(calc(100% - 3.5rem));
       transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
@@ -690,7 +931,7 @@ html:lang(te) {
       border: 0;
       border-radius: 1rem 1rem 0 0;
       background: transparent;
-      color: var(--fg);
+      color: var(--on-desk);
       font-weight: 600;
       cursor: pointer;
     }
@@ -702,24 +943,23 @@ html:lang(te) {
     padding: 0 0.5rem;
     border: 2px solid var(--stamp);
     border-radius: 0.25rem;
+    background: var(--letter);
     color: var(--stamp);
     font-size: 0.875rem;
     transform: rotate(-4deg);
   }
 
-  /* The sheet of paper. */
+  /* The sheet of paper. Noto Sans, as in the PDF it becomes. */
   .sheet {
     position: relative;
     max-width: 44rem;
     margin: 0 auto;
     padding: 2.25rem 1.5rem 2rem;
-    background: var(--paper);
+    background: var(--letter);
     color: var(--fg);
     font-size: 0.9375rem;
     line-height: 1.6;
-    box-shadow:
-      0 1px 0 rgb(0 0 0 / 0.06),
-      0 18px 30px -18px rgb(60 40 0 / 0.55);
+    box-shadow: 0 18px 30px -18px rgb(0 0 0 / 0.8);
   }
   @media (min-width: 40rem) {
     .sheet {
@@ -735,7 +975,7 @@ html:lang(te) {
       box-shadow 160ms ease-out;
   }
   .sheet__part[data-active="true"] {
-    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    background: color-mix(in srgb, var(--inland) 55%, var(--letter));
     box-shadow: inset 3px 0 var(--ink);
   }
   .sheet__line {
@@ -758,6 +998,7 @@ html:lang(te) {
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.45;
+    letter-spacing: normal;
     text-align: center;
   }
   .sheet__list {
@@ -790,20 +1031,25 @@ html:lang(te) {
     position: relative;
     width: fit-content;
     margin: -4.5rem 0.5rem 1.5rem auto;
-    padding: 0.125rem 0.75rem;
+    padding: 0.25rem 0.875rem 0.0625rem;
     border: 3px solid var(--stamp);
     border-radius: 0.375rem;
     outline: 1.5px solid var(--stamp);
     outline-offset: 3px;
     color: var(--stamp);
     font-family: var(--font-display);
-    font-size: 1.375rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.3;
     opacity: 0.9;
     transform: rotate(-8deg);
     mix-blend-mode: multiply;
     pointer-events: none;
+  }
+  @media (min-width: 40rem) {
+    .stamp {
+      font-size: 1.625rem;
+    }
   }
   .stamp[data-press="true"] {
     animation:
@@ -817,16 +1063,18 @@ html:lang(te) {
   }
 
   /* -------------------------------------------------- cases and deadlines */
+  /* The register: one white line per application. */
   .register {
     display: grid;
+    gap: 0.625rem;
     margin-top: 1rem;
   }
   .register__row {
     display: grid;
     gap: 0.5rem 1.5rem;
-    padding: 1rem 0 1rem 1rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
-    border-left: 0.375rem solid var(--board);
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    box-shadow: var(--lift);
   }
   @media (min-width: 48rem) {
     .register__row {
@@ -835,7 +1083,7 @@ html:lang(te) {
     }
   }
   .register__subject {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
   }
   .register__office,
   .register__state {
@@ -855,20 +1103,23 @@ html:lang(te) {
     gap: 1rem;
     margin: 2rem 0;
   }
+  /* "Draft", stamped. */
   .tag {
-    padding: 0.125rem 0.5rem;
-    border-radius: var(--radius);
-    background: var(--board);
-    color: var(--fg);
+    display: inline-block;
+    padding: 0.0625rem 0.5rem;
+    border: 2px solid var(--stamp);
+    border-radius: 0.25rem;
+    color: var(--stamp);
     font-weight: 600;
     font-size: 0.875rem;
+    transform: rotate(-3deg);
   }
   .file-form {
     display: grid;
     gap: 1rem;
     max-width: 30rem;
     padding: 1rem;
-    background: color-mix(in srgb, var(--board) 28%, var(--paper));
+    background: color-mix(in srgb, var(--receipt) 45%, var(--surface));
     grid-column: 1 / -1;
   }
   .file-form__actions,
@@ -880,13 +1131,16 @@ html:lang(te) {
   }
   .backup {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* the file input may shrink */
     gap: 0.75rem;
     max-width: 46rem;
     margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--fg);
   }
   .backup h2,
   .case-actions h2 {
-    font-size: 1.375rem;
+    font-size: 1.625rem;
   }
 
   .deadline {
@@ -897,7 +1151,7 @@ html:lang(te) {
   @media (min-width: 48rem) {
     .deadline {
       grid-template-columns: auto minmax(0, 1fr);
-      gap: 3rem;
+      gap: 3.5rem;
     }
   }
   .deadline__label {
@@ -910,9 +1164,25 @@ html:lang(te) {
     gap: 0.75rem;
     max-width: 52ch;
   }
+  /* Where the case stands, stamped across the page. */
   .deadline__status {
-    font-size: 1.25rem;
-    font-weight: 600;
+    justify-self: start;
+    margin: 0.5rem 0 0.75rem 0.375rem;
+    padding: 0.375rem 1rem 0.125rem;
+    border: 3px solid currentColor;
+    border-radius: 0.375rem;
+    outline: 1.5px solid currentColor;
+    outline-offset: 3px;
+    color: var(--stamp);
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.25;
+    transform: rotate(-2.5deg);
+  }
+  :lang(hi) .deadline__status,
+  :lang(te) .deadline__status {
+    line-height: 1.5;
   }
   .deadline__status[data-state="reply overdue"],
   .deadline__status[data-state="appeal window closed"] {
@@ -931,40 +1201,42 @@ html:lang(te) {
 
   /* The tear-off desk calendar. */
   .calendar {
-    width: 13rem;
+    width: 15rem;
     margin-bottom: 0.75rem;
   }
   .calendar__page {
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 0.375rem;
-    background: var(--paper);
+    background: var(--letter);
     text-align: center;
     /* the pages still to tear off, underneath */
     box-shadow:
-      0 4px 0 -1px var(--paper),
+      0 4px 0 -1px var(--letter),
       0 4px 0 0 var(--border),
-      0 8px 0 -1px var(--paper),
-      0 8px 0 0 var(--border);
+      0 8px 0 -1px var(--letter),
+      0 8px 0 0 var(--border),
+      0 26px 22px -18px rgb(27 24 56 / 0.6);
   }
   .calendar__month {
     padding: 0.875rem 0.5rem 0.375rem;
     background:
       radial-gradient(
           circle at 50% 0.4rem,
-          var(--paper) 0.22rem,
+          var(--letter) 0.22rem,
           transparent 0.26rem
         )
-        0 0 / 2rem 100% repeat-x,
+        0 0 / 2rem 100% space no-repeat,
       var(--tape);
-    color: var(--paper);
+    color: var(--letter);
     font-weight: 600;
   }
   .calendar__day {
     font-family: var(--font-display);
-    font-size: 6rem;
-    font-weight: 700;
-    line-height: 1.05;
+    font-size: 8rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
   }
   .calendar__weekday {
@@ -972,9 +1244,15 @@ html:lang(te) {
     color: var(--muted);
   }
   .calendar__count {
-    margin-top: 1.25rem;
+    margin-top: 1.5rem;
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  :lang(hi) .calendar__count,
+  :lang(te) .calendar__count {
+    line-height: 1.45;
   }
   .calendar[data-overdue="true"] .calendar__count {
     color: var(--tape);
@@ -993,36 +1271,43 @@ html:lang(te) {
     gap: 0.5rem;
     max-width: 46rem;
     padding-top: 1.5rem;
-    border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+    border-top: 2px solid var(--fg);
   }
 
   /* ---------------------------------------------------------------- the Act */
   .sections {
-    margin-top: 1rem;
+    margin-top: 2.5rem;
     columns: 2 24rem;
     column-gap: 3rem;
   }
   .sections__item {
     padding: 0.75rem 0;
-    border-top: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--fg) 35%, transparent);
     break-inside: avoid;
   }
   .sections__heading {
     display: flex;
+    align-items: baseline;
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: normal;
   }
   .sections__n {
     flex: none;
-    min-width: 2rem;
+    min-width: 2.75rem;
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    font-weight: 800;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   .sections__units {
     display: flex;
     flex-wrap: wrap;
     gap: 0 0.25rem;
-    margin: 0.25rem 0 0 2rem;
+    margin: 0.25rem 0 0 2.75rem;
     font-size: 0.875rem;
   }
   .sections__units a {
@@ -1030,14 +1315,32 @@ html:lang(te) {
     min-width: 1.5rem;
     padding: 0.125rem 0.25rem;
   }
+  /* The Act's own words, on white, behind a red margin. */
   .act-text {
-    max-width: 65ch;
-    margin: 1.5rem 0;
-    padding-left: 1.25rem;
-    border-left: 3px solid var(--board);
+    position: relative;
+    max-width: 44rem;
+    margin: 1.5rem 0 2rem;
+    padding: 1.5rem 1.25rem 1.75rem 2.5rem;
+    background: var(--surface);
+    box-shadow: var(--lift);
     font-family: var(--font-serif);
     font-size: 1.1875rem;
     line-height: 1.7;
+  }
+  .act-text::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 1.25rem;
+    width: 4px;
+    border-inline: 1px solid var(--tape);
+  }
+  @media (min-width: 40rem) {
+    .act-text {
+      padding: 2rem 2.5rem 2.25rem 4rem;
+    }
+    .act-text::before {
+      left: 2.5rem;
+    }
   }
   .act-text p + p {
     margin-top: 0.75rem;
@@ -1049,7 +1352,7 @@ html:lang(te) {
   }
   .act-notes h2 {
     color: var(--fg);
-    font-size: 1.125rem;
+    font-size: 1.25rem;
   }
   .act-cite dt {
     font-weight: 600;
@@ -1065,12 +1368,12 @@ html:lang(te) {
     gap: 1rem;
     margin-top: 2.5rem;
     padding-top: 1rem;
-    border-top: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+    border-top: 2px solid var(--fg);
   }
 
   .prose h2 {
     margin: 2rem 0 0.5rem;
-    font-size: 1.375rem;
+    font-size: 1.625rem;
   }
   .prose p,
   .prose li {
@@ -1087,6 +1390,14 @@ html:lang(te) {
   }
 }
 
+/* The slip, torn off and put down. It moves but never fades, so its text is
+   readable (and measurable) from the first frame. */
+@keyframes slip-in {
+  0% {
+    translate: 0 -1.25rem;
+    rotate: -3deg;
+  }
+}
 @keyframes stamp-press {
   0% {
     opacity: 0;

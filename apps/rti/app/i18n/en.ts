@@ -294,7 +294,7 @@ export const en = {
   "about.dataAuthorities":
     "The list of public authorities: rtionline.gov.in. Source: RTI Online, Department of Personnel and Training, Government of India.",
   "about.dataFonts":
-    "Fonts: Noto Sans, Noto Sans Devanagari, Noto Sans Telugu, Noto Serif and Bricolage Grotesque, under the SIL Open Font License.",
+    "Fonts: Noto Sans, Noto Sans Devanagari, Noto Sans Telugu, Noto Serif and Anek, under the SIL Open Font License.",
   "about.privacyHeading": "Your privacy",
   "about.privacyDevice":
     "Your applications stay on this device. They are saved in the browser and the PDF is made on the phone; none of it is sent to our server.",
