@@ -31,8 +31,12 @@ export type Mode =
   { mode: "hybrid" } | { mode: "keyword-only"; reason: string };
 
 export const NO_DB = "search index not connected (no DB binding)";
-const dbFailed = (e: unknown) =>
-  `search index failed (${e instanceof Error ? e.message : String(e)})`;
+export const DB_FAILED = "search index unavailable";
+/** The page gets a plain reason; the database's own error goes to the log. */
+const dbFailed = (e: unknown) => {
+  console.error("search index failed:", e);
+  return DB_FAILED;
+};
 
 const missingAi: AiLike = {
   run: () => Promise.reject(new Error("AI binding is missing")),
