@@ -6,15 +6,16 @@ import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
 
-const PAGES = ["/", "/draft", "/cases", "/act", "/about"];
+const PAGES = ["/", "/draft", "/cases", "/act"];
 // React Router's route data for a page: "/" → "/_root.data", "/act" → "/act.data".
 const data = (page: string) => (page === "/" ? "/_root.data" : `${page}.data`);
 
 /**
- * Fills in public/sw.js's VERSION, SHELL and ACT in the client build: the
- * pages, every built file the browser may ask for, and every page of the Act,
- * so drafting and reading the Act work offline. VERSION is a hash of all of
- * it, so a new build gets a new cache and the old one is deleted.
+ * Fills in public/sw.js's VERSION and SHELL in the client build: four pages
+ * and every built file the browser may ask for, so drafting works offline.
+ * Sections of the Act are saved as they are read (public/sw.js). VERSION is a
+ * hash of the files and the Act, so a new build gets a new cache and the old
+ * one is deleted.
  */
 function precacheSw(): Plugin {
   return {
@@ -32,14 +33,11 @@ function precacheSw(): Plugin {
       const act = readFileSync(
         join(import.meta.dirname, "../../data/rti-act.json"),
       );
-      const units: { id: string }[] = JSON.parse(String(act)).units;
-      const pages = units.map((u) => `/act/${encodeURIComponent(u.id)}`);
       const hash = createHash("sha256").update(act);
       for (const f of files) hash.update(f).update(readFileSync(join(out, f)));
       const fill: [string, unknown][] = [
         ["VERSION", hash.digest("hex").slice(0, 12)],
         ["SHELL", [...PAGES, ...PAGES.map(data), ...files.map((f) => `/${f}`)]],
-        ["ACT", [...pages, ...pages.map(data)]],
       ];
       const sw = join(out, "sw.js");
       let src = readFileSync(sw, "utf8");

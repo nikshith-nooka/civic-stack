@@ -1,13 +1,12 @@
 /* global self, caches, fetch, Response, URL */
 // Service worker: offline pages, and the words for reminders.
 
-// Offline. The build fills these three in (precacheSw in vite.config.ts); in
+// Offline. The build fills these two in (precacheSw in vite.config.ts); in
 // development they stay as they are and nothing is cached.
 const VERSION = "dev";
-// App shell: pages, built assets, fonts, icons. Install fails without them.
+// App shell: four pages and their route data, built assets, fonts, icons.
+// Only the pages reach the Worker; the rest are static assets.
 const SHELL = [];
-// Every page of the Act and its route data; one that fails is skipped.
-const ACT = [];
 const CACHE = `rti-${VERSION}`;
 
 const OFFLINE = `<!doctype html><html lang="en"><meta charset="utf-8">
@@ -17,13 +16,30 @@ const OFFLINE = `<!doctype html><html lang="en"><meta charset="utf-8">
 <p>This page is not saved on this phone. These pages work without a connection:</p>
 <ul><li><a href="/draft">Write an RTI application</a></li>
 <li><a href="/cases">Your cases</a></li>
-<li><a href="/act">The RTI Act</a></li></ul>`;
+<li><a href="/act">The RTI Act</a>: the list, and each section you have opened before</li></ul>`;
+
+// A section of the Act, as a page or as route data: "/act/s7(1)[.data]".
+const ACT_UNIT = /^\/act\/[^/]+$/;
+
+/**
+ * A section of the Act seen once works offline both on reload (the page) and
+ * from a link (its route data), so the half not fetched is saved too: one
+ * more request, once per section.
+ */
+async function saveOtherHalf(cache, path) {
+  if (!ACT_UNIT.test(path)) return;
+  const other = path.endsWith(".data") ? path.slice(0, -5) : `${path}.data`;
+  if (!(await cache.match(other))) await cache.add(other).catch(() => {});
+}
 
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);
   try {
     const res = await fetch(req);
-    if (res.ok && !res.redirected) await cache.put(req, res.clone());
+    if (res.ok && !res.redirected) {
+      await cache.put(req, res.clone());
+      await saveOtherHalf(cache, new URL(req.url).pathname);
+    }
     return res;
   } catch (err) {
     // ?lang=, ?authority= and React Router's ?_routes= do not change what
@@ -46,12 +62,7 @@ async function networkFirst(req) {
 
 if (VERSION !== "dev") {
   self.addEventListener("install", (event) => {
-    event.waitUntil(
-      caches.open(CACHE).then(async (cache) => {
-        await cache.addAll(SHELL);
-        await Promise.allSettled(ACT.map((url) => cache.add(url)));
-      }),
-    );
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
   });
 
   // No skipWaiting: an open tab keeps the old worker, and so the old cache,
@@ -80,8 +91,10 @@ if (VERSION !== "dev") {
       url.pathname.startsWith("/api/")
     )
       return;
-    // Pages and their route data: the network first, so they are never stale
-    // online; offline, the saved copy (in the language last seen).
+    // Pages and their route data, including each section of the Act once
+    // seen: the network first, so they are never stale online and always in
+    // the language just chosen (stale-while-revalidate would show the last
+    // language first); offline, the saved copy.
     if (req.mode === "navigate" || url.pathname.endsWith(".data"))
       event.respondWith(networkFirst(req));
     // Assets have hashed names; fonts and icons change only with VERSION.
