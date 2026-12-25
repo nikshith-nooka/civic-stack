@@ -259,6 +259,13 @@ export const te: Record<Key, string> = {
   "act.cite": "ఉల్లేఖన",
   "act.sourceLabel": "మూలం:",
   "act.asOn": "18 నవంబర్ 2025 నాటికి.",
+  "act.search": "చట్టంలో వెతకండి",
+  "act.searchHint": "మీ మాటల్లో, ఉదాహరణకు “జవాబు ఇవ్వడానికి గడువు”.",
+  "act.searchButton": "వెతకండి",
+  "act.results": "“{q}” కు జవాబు కావచ్చు అనిపించే చట్టంలోని భాగాలు",
+  "act.noResults":
+    "ఈ పదాలతో చట్టంలో ఏదీ దొరకలేదు. వేరే పదాలు ప్రయత్నించండి, లేదా కింది సెక్షన్లు చదవండి.",
+  "search.keywordOnly": "పదాల ద్వారా మాత్రమే సరిపోల్చబడింది ({reason}).",
 
   "about.title": "RTI సాథీ గురించి",
   "about.description":

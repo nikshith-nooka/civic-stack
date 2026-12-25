@@ -1,0 +1,197 @@
+{
+  "about": "Developer-written test set: questions about the RTI Act written by the developer in everyday words, each with the unit(s) of data/rti-act.json that answer it. Not user data. Split alternately: tune only on 'dev'; 'heldout' is scored once.",
+  "questions": [
+    {
+      "id": 1,
+      "split": "dev",
+      "text": "What is the time limit to reply to an RTI application?",
+      "gold": ["s7(1)"]
+    },
+    {
+      "id": 2,
+      "split": "heldout",
+      "text": "How many days does the officer have to give the information?",
+      "gold": ["s7(1)"]
+    },
+    {
+      "id": 3,
+      "split": "dev",
+      "text": "Urgent request about a person's life or liberty, how fast?",
+      "gold": ["s7(1)"]
+    },
+    {
+      "id": 4,
+      "split": "heldout",
+      "text": "Do I have to pay a fee with my application?",
+      "gold": ["s6(1)"]
+    },
+    {
+      "id": 5,
+      "split": "dev",
+      "text": "No fee for people below the poverty line",
+      "gold": ["s7(5)"]
+    },
+    {
+      "id": 6,
+      "split": "heldout",
+      "text": "Information not given in time, do I still have to pay?",
+      "gold": ["s7(6)"]
+    },
+    {
+      "id": 7,
+      "split": "dev",
+      "text": "Do I need to give a reason for asking for information?",
+      "gold": ["s6(2)"]
+    },
+    {
+      "id": 8,
+      "split": "heldout",
+      "text": "My application was sent to the wrong department",
+      "gold": ["s6(3)"]
+    },
+    {
+      "id": 9,
+      "split": "dev",
+      "text": "Can I write my application in Hindi or the local language?",
+      "gold": ["s6(1)"]
+    },
+    {
+      "id": 10,
+      "split": "heldout",
+      "text": "Who should I give my application to?",
+      "gold": ["s6(1)(a)", "s6(1)(b)"]
+    },
+    {
+      "id": 11,
+      "split": "dev",
+      "text": "Extra days when I give it to an assistant officer at the sub-division",
+      "gold": ["s5(2)"]
+    },
+    {
+      "id": 12,
+      "split": "heldout",
+      "text": "They rejected my request, what must they tell me?",
+      "gold": ["s7(8)"]
+    },
+    {
+      "id": 13,
+      "split": "dev",
+      "text": "How long do I have to file a first appeal?",
+      "gold": ["s19(1)"]
+    },
+    {
+      "id": 14,
+      "split": "heldout",
+      "text": "Deadline for second appeal to the Information Commission",
+      "gold": ["s19(3)"]
+    },
+    {
+      "id": 15,
+      "split": "dev",
+      "text": "How long does the appellate officer have to decide my appeal?",
+      "gold": ["s19(6)"]
+    },
+    {
+      "id": 16,
+      "split": "heldout",
+      "text": "Who has to prove the refusal was justified in an appeal?",
+      "gold": ["s19(5)"]
+    },
+    {
+      "id": 17,
+      "split": "dev",
+      "text": "Penalty on the officer for not giving information",
+      "gold": ["s20(1)"]
+    },
+    {
+      "id": 18,
+      "split": "heldout",
+      "text": "Disciplinary action against the information officer",
+      "gold": ["s20(2)"]
+    },
+    {
+      "id": 19,
+      "split": "dev",
+      "text": "Complaint to the Information Commission when no officer is appointed",
+      "gold": ["s18(1)(a)"]
+    },
+    {
+      "id": 20,
+      "split": "heldout",
+      "text": "Can they refuse personal information about someone else?",
+      "gold": ["s8(1)(j)"]
+    },
+    {
+      "id": 21,
+      "split": "dev",
+      "text": "Information that could harm national security or sovereignty",
+      "gold": ["s8(1)(a)"]
+    },
+    {
+      "id": 22,
+      "split": "heldout",
+      "text": "Cabinet papers and deliberations of ministers",
+      "gold": ["s8(1)(i)"]
+    },
+    {
+      "id": 23,
+      "split": "dev",
+      "text": "Public interest is greater than the harm of disclosure",
+      "gold": ["s8(2)"]
+    },
+    {
+      "id": 24,
+      "split": "heldout",
+      "text": "Records about events more than twenty years old",
+      "gold": ["s8(3)"]
+    },
+    {
+      "id": 25,
+      "split": "dev",
+      "text": "Can I inspect files and take certified copies?",
+      "gold": ["s2(j)"]
+    },
+    {
+      "id": 26,
+      "split": "heldout",
+      "text": "What counts as information under the Act, e-mails and records?",
+      "gold": ["s2(f)"]
+    },
+    {
+      "id": 27,
+      "split": "dev",
+      "text": "Information about a third party or private company",
+      "gold": ["s11(1)"]
+    },
+    {
+      "id": 28,
+      "split": "heldout",
+      "text": "Giving part of a record after removing exempt parts",
+      "gold": ["s10(1)"]
+    },
+    {
+      "id": 29,
+      "split": "dev",
+      "text": "What must every office publish on its own without being asked?",
+      "gold": ["s4(1)(b)"]
+    },
+    {
+      "id": 30,
+      "split": "heldout",
+      "text": "Does the Act apply to intelligence and security agencies?",
+      "gold": ["s24(1)"]
+    },
+    {
+      "id": 31,
+      "split": "dev",
+      "text": "I want the information in the form I asked, like a CD or printout",
+      "gold": ["s7(9)"]
+    },
+    {
+      "id": 32,
+      "split": "heldout",
+      "text": "Is the Act above other laws like the Official Secrets Act?",
+      "gold": ["s22"]
+    }
+  ]
+}
