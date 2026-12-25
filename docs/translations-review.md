@@ -24,7 +24,7 @@ Choices made in the draft, to confirm or change:
 - `lib.*` rows are warnings and status texts that the code produces in
   English; they are shown translated next to the questions and on the case page.
 
-268 strings.
+269 strings.
 
 | Key | English | Hindi (हिन्दी) | Telugu (తెలుగు) |
 |---|---|---|---|
@@ -39,6 +39,7 @@ Choices made in the draft, to confirm or change:
 | `footer.disclaimer` | Not an official government site. Not legal advice. | यह सरकारी साइट नहीं है। यह कानूनी सलाह नहीं है। | ఇది ప్రభుత్వ అధికారిక సైట్ కాదు. ఇది న్యాయ సలహా కాదు. |
 | `footer.about` | About RTI Saathi | RTI साथी के बारे में | RTI సాథీ గురించి |
 | `lang.label` | Language | भाषा | భాష |
+| `lang.reviewNote` | This translation was drafted with AI and is still being checked by a native speaker. If something reads wrong, switch to English. | यह अनुवाद AI की मदद से तैयार किया गया है और अभी एक मूल भाषी इसकी जाँच कर रहे हैं। अगर कुछ ठीक न लगे, तो English चुनें। | ఈ అనువాదం AI సహాయంతో తయారు చేయబడింది, ఇంకా మాతృభాష మాట్లాడే వారు దీన్ని సరిచూస్తున్నారు. ఏదైనా సరిగ్గా లేదనిపిస్తే, English ఎంచుకోండి. |
 | `lang.englishDraft` | The application is written in English, because it goes to the officer. What you type stays exactly as you typed it. | आवेदन अंग्रेज़ी में लिखा जाता है, क्योंकि यह अधिकारी के पास जाता है। आप जो लिखते हैं, वह ठीक वैसा ही रहता है जैसा आपने लिखा। | దరఖాస్తు ఇంగ్లీషులో రాయబడుతుంది, ఎందుకంటే అది అధికారికి వెళ్తుంది. మీరు టైప్ చేసింది మీరు రాసినట్లే ఉంటుంది. |
 | `lang.englishAppeal` | The appeal is written in English, because it goes to the officer. What you type stays exactly as you typed it. | अपील अंग्रेज़ी में लिखी जाती है, क्योंकि यह अधिकारी के पास जाती है। आप जो लिखते हैं, वह ठीक वैसा ही रहता है जैसा आपने लिखा। | అప్పీల్ ఇంగ్లీషులో రాయబడుతుంది, ఎందుకంటే అది అధికారికి వెళ్తుంది. మీరు టైప్ చేసింది మీరు రాసినట్లే ఉంటుంది. |
 | `voice.speak` | Speak | बोलें | మాట్లాడండి |

@@ -31,6 +31,8 @@ export type Mode =
   { mode: "hybrid" } | { mode: "keyword-only"; reason: string };
 
 export const NO_DB = "search index not connected (no DB binding)";
+const dbFailed = (e: unknown) =>
+  `search index failed (${e instanceof Error ? e.message : String(e)})`;
 
 const missingAi: AiLike = {
   run: () => Promise.reject(new Error("AI binding is missing")),
@@ -72,15 +74,25 @@ export async function suggestOffices(
       mode: { mode: "keyword-only", reason: NO_DB },
     };
   let mode: Mode | undefined;
-  const got = await findAuthority(
-    problem,
-    async (q) => {
-      const out = await find({ ...env, DB: db }, TABLES.authorities, q, 20);
-      mode = out.mode;
-      return out.hits;
-    },
-    k,
-  );
+  let got;
+  try {
+    got = await findAuthority(
+      problem,
+      async (q) => {
+        const out = await find({ ...env, DB: db }, TABLES.authorities, q, 20);
+        mode = out.mode;
+        return out.hits;
+      },
+      k,
+    );
+  } catch (e) {
+    // D1 itself failed (not just AI/Vectorize, which search() already
+    // handles): answer as if there were no index, and say why.
+    return {
+      found: suggest(problem, k),
+      mode: { mode: "keyword-only", reason: dbFailed(e) },
+    };
+  }
   return {
     found: got.map((s) =>
       s.kind === "state"
@@ -104,12 +116,15 @@ export async function searchAct(
   env: SearchBindings,
   k = 5,
 ): Promise<{ hits: ActHit[]; mode: Mode }> {
+  const builtIn = (reason: string) => ({
+    hits: inMemory(query, k).map((id) => ({ id })),
+    mode: { mode: "keyword-only", reason } as Mode,
+  });
   const ids = env.DB
-    ? await find({ ...env, DB: env.DB }, TABLES.act, query, k)
-    : {
-        hits: inMemory(query, k).map((id) => ({ id })),
-        mode: { mode: "keyword-only", reason: NO_DB } as Mode,
-      };
+    ? await find({ ...env, DB: env.DB }, TABLES.act, query, k).catch((e) =>
+        builtIn(dbFailed(e)),
+      )
+    : builtIn(NO_DB);
   return {
     hits: ids.hits.flatMap(({ id }) => {
       const u = getUnit(id);

@@ -199,9 +199,8 @@ test.describe("without JavaScript", () => {
       .click();
     await expect(page.locator(".act-text")).toContainText("ninety days");
     await page.goBack();
-    await expect(
-      page.getByText("Matched by words only (search index not connected"),
-    ).toBeVisible();
+    // Locally the DB binding exists but is empty, so the reason varies.
+    await expect(page.getByText(/Matched by words only \(/)).toBeVisible();
   });
 
   test("the Act reads without JavaScript", async ({ page }) => {
