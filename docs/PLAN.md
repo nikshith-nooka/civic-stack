@@ -124,23 +124,30 @@ B and C start once #2 is merged and run in parallel. B needs #5, #6 and #7 befor
 
 Each app has its own identity, built from the objects of its world. Both share `packages/ui` primitives, focus styles and motion rules, but nothing else.
 
-### RTI Saathi: the government file
+### RTI Saathi: office stationery
 
-The subject is a paper application moving through a government office. The look comes from that office: the khaki file board, royal-blue fountain-pen ink, the violet rubber stamp and red tape.
+The subject is a paper application moving through a government office. The look comes from the stationery of that office: the coloured papers that forms, slips and note sheets are printed on, the carbon paper between them, ballpoint ink, the violet rubber stamp and red tape. Each part of the site is on its own paper, and the index tabs at the top carry the same colours.
 
-| Token | Hex | Role |
+| Token | Hex (light) | Role |
 |---|---|---|
-| Paper | `#FBFBF8` | Page background |
-| File board | `#CDB891` | Folder edges, tabs, the case sidebar |
-| Royal ink | `#1F3A93` | Text links, the applicant's own words in the draft |
-| Stamp violet | `#5B2A86` | The "ready to file" stamp and primary actions |
-| Red tape | `#B3261E` | Deadlines and overdue states only |
-| Carbon | `#1B1B1F` | Body text |
+| Inland blue | `#A9D4F3` | Page background of Write (`/`, `/draft`): the blue of an inland letter |
+| Receipt pink | `#F8BCCB` | Page background of My applications (`/cases`), and the office slip on the home page: the pink of an acknowledgement slip |
+| Note-sheet green | `#BBE2B6` | Page background of The Act (`/act`), and the four facts on the home page: the green of a file's note sheet |
+| Cover buff | `#E5C98C` | Page background of About and anything else: the buff of a file cover |
+| Letter white | `#FCFCF7` | Every sheet you write on: forms, the draft, inputs, the calendar |
+| Carbon paper | `#211D42` | The strips above and below the page, and the desk under the draft |
+| Carbon | `#1B1838` | Body text |
+| Ballpoint | `#1A379E` | Text links, the applicant's own words in the draft |
+| Stamp violet | `#55239A` | Stamps (ready to file, draft, case status) and primary actions |
+| Red tape | `#971616` | Overdue states, delete, the margin rule on note sheets |
 
-- **Type:** a grotesque display face with character (Bricolage Grotesque, OFL) for headings; Noto Sans, Noto Sans Devanagari and Noto Sans Telugu for body text, so all three languages share one rhythm; Noto Serif only for quoted sections of the Act, so the law reads differently from the app.
-- **Layout:** the draft is a sheet of paper on the left, with the questions that build it on the right; on a phone the sheet slides up from the bottom. Each part of the draft highlights as its question is answered.
+Dark mode keeps the same four papers as deep tones. `packages/ui/contrast.test.ts` checks every ink on every paper in both schemes.
+
+- **Type:** Anek (Ek Type, OFL) ExtraBold for headings, in its Latin, Devanagari and Telugu cuts, so the headline has the same voice in all three languages; Noto Sans, Noto Sans Devanagari and Noto Sans Telugu for body text and for the draft (the PDF uses the same files); Noto Serif only for quoted sections of the Act, so the law reads differently from the app.
+- **Layout:** left-aligned throughout. The home page is the question, set very large, then the white sheet you answer it on; the suggested office comes back as a pink slip torn along its perforation, and the four facts sit on a green note sheet. The draft is a sheet of paper on carbon paper on the left, with the questions that build it on the right; on a phone the sheet slides up from the bottom. Each part of the draft highlights as its question is answered.
 - **Signature moment:** when the draft is complete, a violet stamp lands on the sheet with a slight press and ink spread. Reduced motion shows the stamp without the press.
-- **Deadline view:** a tear-off desk calendar counting down the 30 days; overdue days turn red-tape red.
+- **Deadline view:** a tear-off desk calendar counting down the 30 days, with the case's status stamped beside it; overdue turns red-tape red.
+- **Not used, on purpose:** emblems, seals, the flag, or anything that looks like an official site.
 
 ### MedPrice: the blister strip
 

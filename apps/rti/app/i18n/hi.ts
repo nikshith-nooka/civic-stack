@@ -288,7 +288,7 @@ export const hi: Record<Key, string> = {
   "about.dataAuthorities":
     "लोक प्राधिकरणों की सूची: rtionline.gov.in। स्रोत: RTI Online, कार्मिक और प्रशिक्षण विभाग, भारत सरकार।",
   "about.dataFonts":
-    "फ़ॉन्ट: Noto Sans, Noto Sans Devanagari, Noto Sans Telugu, Noto Serif और Bricolage Grotesque, SIL Open Font License के तहत।",
+    "फ़ॉन्ट: Noto Sans, Noto Sans Devanagari, Noto Sans Telugu, Noto Serif और Anek, SIL Open Font License के तहत।",
   "about.privacyHeading": "आपकी निजता",
   "about.privacyDevice":
     "आपके आवेदन इसी डिवाइस पर रहते हैं। वे ब्राउज़र में सहेजे जाते हैं और PDF फ़ोन पर ही बनता है; इनमें से कुछ भी हमारे सर्वर पर नहीं भेजा जाता।",

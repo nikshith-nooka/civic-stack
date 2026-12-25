@@ -284,7 +284,7 @@ export const te: Record<Key, string> = {
   "about.dataAuthorities":
     "ప్రభుత్వ సంస్థల జాబితా: rtionline.gov.in. మూలం: RTI Online, సిబ్బంది మరియు శిక్షణ విభాగం, భారత ప్రభుత్వం.",
   "about.dataFonts":
-    "ఫాంట్లు: Noto Sans, Noto Sans Devanagari, Noto Sans Telugu, Noto Serif, Bricolage Grotesque, SIL Open Font License కింద.",
+    "ఫాంట్లు: Noto Sans, Noto Sans Devanagari, Noto Sans Telugu, Noto Serif, Anek, SIL Open Font License కింద.",
   "about.privacyHeading": "మీ గోప్యత",
   "about.privacyDevice":
     "మీ దరఖాస్తులు ఈ పరికరంలోనే ఉంటాయి. అవి బ్రౌజర్‌లో సేవ్ అవుతాయి, PDF ఫోన్‌లోనే తయారవుతుంది; వీటిలో ఏదీ మా సర్వర్‌కు పంపబడదు.",

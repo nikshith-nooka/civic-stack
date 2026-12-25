@@ -27,23 +27,35 @@ export function loader({ request }: Route.LoaderArgs) {
   return { lang: langFrom(request) };
 }
 
-// Preload the fonts the first screen paints in: body and headings, or for
-// Hindi and Telugu the script's own font in place of the heading face.
+// Preload the fonts the first screen paints in: body text and the heading
+// face of the language's script.
 const PRELOAD: Record<Lang, string[]> = {
-  en: ["noto-sans-latin-400-normal", "bricolage-grotesque-latin-700-normal"],
+  en: ["noto-sans-latin-400-normal", "anek-latin-latin-800-normal"],
   hi: [
     "noto-sans-latin-400-normal",
     "noto-sans-devanagari-devanagari-400-normal",
+    "anek-devanagari-devanagari-800-normal",
   ],
-  te: ["noto-sans-latin-400-normal", "noto-sans-telugu-telugu-400-normal"],
+  te: [
+    "noto-sans-latin-400-normal",
+    "noto-sans-telugu-telugu-400-normal",
+    "anek-telugu-telugu-800-normal",
+  ],
 };
 
+// Each part of the site is on its own paper (app.css); its tab has the colour.
 const NAV = [
-  ["/", "nav.write"],
-  ["/cases", "nav.cases"],
-  ["/act", "nav.act"],
-  ["/about", "nav.about"],
+  ["/", "nav.write", "inland"],
+  ["/cases", "nav.cases", "receipt"],
+  ["/act", "nav.act", "notesheet"],
+  ["/about", "nav.about", "cover"],
 ] as const;
+
+const paperOf = (pathname: string) =>
+  pathname === "/" || pathname.startsWith("/draft")
+    ? "inland"
+    : (NAV.find(([to]) => to !== "/" && pathname.startsWith(to))?.[2] ??
+      "cover");
 
 /** Plain links, so the page comes back from the server in that language. */
 function LangSwitch() {
@@ -56,7 +68,7 @@ function LangSwitch() {
     return `${pathname}?${q}`;
   };
   return (
-    <nav aria-label={t("lang.label")}>
+    <nav aria-label={t("lang.label")} className="file-tab__lang">
       <ul className="lang-switch">
         {LANGS.map((l) => (
           <li key={l}>
@@ -85,12 +97,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const css = useContext(Css);
   const t = useT();
   const lang = useLang();
+  const paper = paperOf(useLocation().pathname);
   return (
     <html lang={lang}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#cdb891" />
+        <meta name="theme-color" content="#211d42" />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/icons/icon-192.png" />
         <Meta />
@@ -115,25 +128,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <style>{".speak{display:none}"}</style>
         </noscript>
       </head>
-      <body>
+      <body data-paper={paper}>
         <SkipLink>{t("skip")}</SkipLink>
         <header className="file-tab">
           <div className="file-tab__inner">
             <Link to="/" className="file-tab__name">
               {t("site.name")}
             </Link>
-            <nav aria-label={t("nav.label")}>
+            <LangSwitch />
+            <nav aria-label={t("nav.label")} className="file-tab__tabs">
               <ul className="file-tab__nav">
-                {NAV.map(([to, key]) => (
+                {NAV.map(([to, key, tab]) => (
                   <li key={to}>
-                    <NavLink to={to} end={to === "/"}>
+                    <NavLink to={to} end={to === "/"} data-paper={tab}>
                       {t(key)}
                     </NavLink>
                   </li>
                 ))}
               </ul>
             </nav>
-            <LangSwitch />
           </div>
         </header>
         {children}
