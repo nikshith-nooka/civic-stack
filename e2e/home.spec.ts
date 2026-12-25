@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 
 // The Civic Stack homepage (apps/home). Light only: the page has no dark mode.
 // SCREENSHOTS=1 also writes apps/home/docs/home-<width>.png.
-test.beforeEach(({}, info) => {
-  test.skip(info.project.name !== "home", "Homepage only");
+test.beforeEach(() => {
+  test.skip(test.info().project.name !== "home", "Homepage only");
 });
 
 test("loads as plain HTML with the disclaimer, and runs no JavaScript", async ({

@@ -7,8 +7,8 @@ import { seedFiledCase } from "./rti-helpers";
 // a stand-in /api/transcribe. SCREENSHOTS=1 also writes
 // docs/screenshots/rti/i18n/<page>-<lang>-<width>.png.
 
-test.beforeEach(({}, info) => {
-  test.skip(info.project.name !== "rti", "RTI app only");
+test.beforeEach(() => {
+  test.skip(test.info().project.name !== "rti", "RTI app only");
 });
 
 const SCRIPT = { hi: /[\u0900-\u097F]/, te: /[\u0C00-\u0C7F]/ } as const;
