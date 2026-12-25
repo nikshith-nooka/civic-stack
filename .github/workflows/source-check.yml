@@ -48,8 +48,10 @@ jobs:
           else
             gh issue create --title "$TITLE" --label data --body-file report.md
           fi
-      # A source that could not be read leaves the run red as well as the issue.
-      - if: steps.check.outputs.code != '0' && steps.check.outputs.code != '3'
+      # A source that could not be read leaves the run red as well as the
+      # issue. Not on PRs: from GitHub's runners both sites time out (#55), and
+      # a PR should not go red for that; its job summary still says so.
+      - if: steps.check.outputs.code != '0' && steps.check.outputs.code != '3' && !(github.event_name == 'pull_request' && steps.check.outputs.code == '4')
         run: |
           echo "::error::Source check exit ${{ steps.check.outputs.code }}; see the job summary."
           exit 1
