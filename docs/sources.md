@@ -12,7 +12,7 @@ Every source civic-stack reads, what it holds, and the reuse terms it states. Al
 | 1b | India Code | RTI Saathi | Site is client-rendered; terms not readable | NOT VERIFIED |
 | 2 | RTI Rules 2012 (CIC copy of the Gazette) | RTI Saathi | Rs 10 fee; Rs 2/page; BPL exempt | VERIFIED |
 | 3a | rtionline.gov.in Policies | RTI Saathi | Free reuse without permission, source acknowledged, no framing | VERIFIED |
-| 3b | rtionline.gov.in public authority list | RTI Saathi | "Total - 2932" | VERIFIED |
+| 3b | rtionline.gov.in public authority list | RTI Saathi | "Total - 2931" | VERIFIED |
 | 4 | Lok Sabha / sansad.in | MP Tracker | No reuse without permission | VERIFIED (sansad.in portal policy) |
 | 5 | PIB | MedPrice | pib.gov.in HTTP 403; PIB Fact Check copy allows reuse without prior approval | NOT VERIFIED (pib.gov.in) |
 | 6 | pmbi.co.in | MedPrice | Reuse only after permission by mail | VERIFIED |
@@ -72,9 +72,9 @@ Every source civic-stack reads, what it holds, and the reuse terms it states. Al
 ## 3b. rtionline.gov.in — list of public authorities
 
 - **URL:** https://rtionline.gov.in/request/allpa.php
-- **Date read:** 2026-12-24
-- **Contains:** heading "List of Public Authorities available in the Portal (Total - 2932)". (PLAN.md said 2,930 from 2026-12-23.)
-- **Parsed (2026-12-24, #9):** the page has 3,130 table rows; 207 authorities appear twice (as a heading and again under their ministry), leaving **2,923 distinct authorities, 9 fewer than the stated 2,932**. The 9 are not on the page. Stored in `data/public-authorities.json` with the HTML's SHA-256.
+- **Date read:** 2026-12-25
+- **Contains:** heading "List of Public Authorities available in the Portal (Total - 2931)". (PLAN.md said 2,930 from 2026-12-23.)
+- **Parsed (2026-12-25, #76):** the page has 3,129 table rows; 207 authorities appear twice (as a heading and again under their ministry), leaving **2,922 distinct authorities, 9 fewer than the stated 2,931**. The 9 are not on the page. Stored in `data/public-authorities.json` with the HTML's SHA-256.
 - **Licence / reuse quote:** as 3a.
 - **Status:** **VERIFIED**
 
