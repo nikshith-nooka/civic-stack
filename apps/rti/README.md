@@ -34,7 +34,7 @@ npx wrangler d1 execute civic-rti --remote --file apps/rti/build/search/civic-rt
 # 3. Create the Vectorize index (bge-m3 vectors: 1024 dimensions, cosine)
 npx wrangler vectorize create civic-rti --dimensions=1024 --metric=cosine
 
-# 4. Embed the 3,132 texts with Workers AI (about 60–80 neurons, once).
+# 4. Embed the 3,131 texts with Workers AI (about 60–80 neurons, once).
 #    Use an API token made from the "Workers AI" template.
 CLOUDFLARE_ACCOUNT_ID=<account id> CLOUDFLARE_API_TOKEN=<token> \
   node apps/rti/scripts/search-index.ts --embed
@@ -46,7 +46,7 @@ npx wrangler vectorize insert civic-rti --file apps/rti/build/search/vectors.ndj
    is enabled too, both D1 bindings go in the same `d1_databases` array.)
 
 The SQL file creates two FTS5 tables, `act` (209 units, id = unit id such as
-`s7(1)`) and `authorities` (2,923 offices, id = rtionline id). The vectors use
+`s7(1)`) and `authorities` (2,922 offices, id = rtionline id). The vectors use
 the same ids, in the namespaces `act` and `authorities` of the one index. The
 SQL file has no `DROP`: run it once, into a new database; running it again
 adds duplicate rows.
@@ -74,7 +74,7 @@ Free-plan neurons (10,000 a day), estimated from the rates measured in
 |                                                                          | Tokens         | Neurons |
 | ------------------------------------------------------------------------ | -------------- | ------- |
 | One-time embedding: 209 Act units                                        | ~18,000–22,000 | ~19–24  |
-| One-time embedding: 2,923 offices (name + ministry)                      | ~35,000–50,000 | ~37–54  |
+| One-time embedding: 2,922 offices (name + ministry)                      | ~35,000–50,000 | ~37–54  |
 | One Act search: query embedding + rerank of 20 units (~105 tokens each)  | ~2,300         | ~0.67   |
 | One office search: query embedding + rerank of 20 names (~9 tokens each) | ~430           | ~0.13   |
 
