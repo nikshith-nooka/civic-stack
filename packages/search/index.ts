@@ -20,7 +20,7 @@ export interface AiLike {
 export interface VectorizeLike {
   query(
     vector: number[],
-    options: { topK: number },
+    options: { topK: number; namespace?: string },
   ): Promise<{ matches: { id: string; score: number }[] }>;
 }
 
@@ -49,6 +49,32 @@ function ident(table: string): string {
  */
 export function schema(table: string): string {
   return `CREATE VIRTUAL TABLE IF NOT EXISTS ${ident(table)} USING fts5(id UNINDEXED, text, tokenize = "unicode61 remove_diacritics 2 categories 'L* N* Co M*'")`;
+}
+
+/** A SQL string literal: quotes doubled; NUL is refused (SQLite stops there). */
+function literal(s: string): string {
+  if (s.includes("\0")) throw new Error("NUL in SQL text");
+  return `'${s.replaceAll("'", "''")}'`;
+}
+
+/**
+ * A SQL file (for `wrangler d1 execute --file`) with {@link schema} and one
+ * INSERT per row, for loading once into a new database. Files cannot carry
+ * bound parameters, so every value is a quoted literal.
+ */
+export function sqlDump(
+  table: string,
+  rows: { id: string; text: string }[],
+): string {
+  const t = ident(table);
+  return [
+    `${schema(t)};`,
+    ...rows.map(
+      (r) =>
+        `INSERT INTO ${t} (id, text) VALUES (${literal(r.id)}, ${literal(r.text)});`,
+    ),
+    "",
+  ].join("\n");
 }
 
 /**
@@ -90,13 +116,17 @@ export async function semantic(
   index: VectorizeLike,
   query: string,
   k: number,
+  namespace?: string,
 ): Promise<{ id: string; score: number }[]> {
   const out = (await env.AI.run(EMBED_MODEL, { text: [query] })) as {
     data?: number[][];
   };
   const vector = out.data?.[0];
   if (!vector) throw new Error(`${EMBED_MODEL} returned no embedding`);
-  const { matches } = await index.query(vector, { topK: k });
+  const { matches } = await index.query(
+    vector,
+    namespace ? { topK: k, namespace } : { topK: k },
+  );
   return matches.map(({ id, score }) => ({ id, score }));
 }
 
@@ -150,15 +180,22 @@ export type SearchResult =
  */
 export async function search(
   env: { AI: AiLike; VECTORIZE?: VectorizeLike },
-  opts: { db: D1Like; table: string; query: string; k?: number },
+  opts: {
+    db: D1Like;
+    table: string;
+    query: string;
+    k?: number;
+    /** Vectorize namespace, when one index holds several corpora. */
+    namespace?: string;
+  },
 ): Promise<SearchResult> {
-  const { db, table, query, k = 5 } = opts;
+  const { db, table, query, k = 5, namespace } = opts;
   const pool = 20;
   const vectorize = env.VECTORIZE;
   const [kw, sem] = await Promise.all([
     keyword(db, table, query, pool),
     vectorize
-      ? semantic(env, vectorize, query, pool).then(
+      ? semantic(env, vectorize, query, pool, namespace).then(
           (hits) => ({ hits }),
           (e: unknown) => ({ error: describe(e) }),
         )
