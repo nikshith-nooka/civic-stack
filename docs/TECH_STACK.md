@@ -17,7 +17,7 @@ What `main` (82a6697) actually uses, from the `package.json` files, `packages/in
 | Hosting | Cloudflare Workers via `@cloudflare/vite-plugin ^1.72.4`, `wrangler ^4.177.0` | `apps/*/wrangler.jsonc`, `vite.config.ts` | Free tier (PLAN.md §3 budget). Plugin kept on 1.x because 2.x drops `wrangler.jsonc` (#24) |
 | Build | Vite `^8.4.5` | `apps/*/vite.config.ts` | Required by React Router dev and the Cloudflare plugin |
 | CSS | Tailwind CSS `^4.3.5` (`@tailwindcss/vite`) + plain CSS tokens per app | `apps/*/app/app.css`, `packages/ui/ui.css` | Per-app identity on shared primitives |
-| Fonts | Self-hosted OFL woff2/woff (Bricolage Grotesque, Noto Sans/Devanagari/Telugu/Serif, Schibsted Grotesk) | `apps/*/public/fonts` | No third-party font requests; licence files alongside (#28) |
+| Fonts | Self-hosted OFL woff2/woff (Anek Latin/Devanagari/Telugu, Noto Sans/Devanagari/Telugu/Serif, Schibsted Grotesk) | `apps/*/public/fonts` | No third-party font requests; licence files alongside (#28) |
 | AI | Workers AI `@cf/openai/whisper-large-v3-turbo` | `apps/rti/workers/transcribe.ts` | Voice input in en/hi/te; free allowance 10,000 neurons/day (PLAN.md) |
 | Reminders | SQLite-backed Durable Object + Web Push (`@block65/webcrypto-web-push ^2.0.0`) | `packages/push` | Exact-time alarms without a server; library uses WebCrypto only, so it runs on Workers (`packages/push/README.md`) |
 | On-device storage | Raw IndexedDB (no library) | `apps/rti/app/lib/store.ts` | Personal data stays on the phone |
