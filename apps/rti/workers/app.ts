@@ -37,6 +37,7 @@ export function secure(res: Response, nonce: string): Response {
       // ws: only for Vite's hot reload in development.
       `connect-src 'self'${import.meta.env.DEV ? " ws:" : ""}`,
       "worker-src 'self'",
+      "manifest-src 'self'",
       "object-src 'none'",
       "base-uri 'none'",
       "form-action 'self'",

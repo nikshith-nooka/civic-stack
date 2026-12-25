@@ -11,10 +11,14 @@ const apps = [
 
 export default defineConfig({
   testDir: "e2e",
-  testMatch: "prod-headers.spec.ts",
   projects: apps.map(({ name, port }) => ({
     name,
     use: { baseURL: `http://localhost:${port}` },
+    // The service worker caches only in a build, so the offline check is here.
+    testMatch: [
+      "prod-headers.spec.ts",
+      ...(name === "rti" ? ["rti-offline.spec.ts"] : []),
+    ],
   })),
   webServer: apps.map(({ name, port }) => ({
     command: `npm run build -w @civic/${name} && npm exec -w @civic/${name} -- vite preview --port ${port} --strictPort`,
