@@ -128,10 +128,15 @@ const FAQ: [string, React.ReactNode][] = [
     "RTI Saathi’s list of offices comes from RTI Online, which covers central public authorities. State offices answer to their own information commissions and rules, and are not covered yet.",
   ],
   [
-    "When will the tools be live?",
+    "Are the tools live?",
     <>
-      There is no date yet. Each tool goes live once its checks pass. You can
-      follow the work on <a href={REPO}>GitHub</a>.
+      Yes, all three went live on 25 December 2026:{" "}
+      <a href="https://rti.nikshith.cv/">RTI Saathi</a>,{" "}
+      <a href="https://medprice.nikshith.cv/">MedPrice</a> and{" "}
+      <a href="https://mp-tracker-parliament.nikshithnooka.workers.dev/">
+        MP Tracker
+      </a>
+      . You can follow the work on <a href={REPO}>GitHub</a>.
     </>,
   ],
 ];
@@ -210,8 +215,8 @@ export default function Home() {
           <div className="wrap">
             <h2 id="tools-title">The tools</h2>
             <p className="section-lede">
-              Both tools are being built and are not live yet. The web addresses
-              below are where they will be.
+              All three tools are live and free to use. Each one opens in your
+              browser; there is nothing to install.
             </p>
 
             <article className="product product--rti" aria-labelledby="rti">
@@ -219,7 +224,8 @@ export default function Home() {
                 <h3 id="rti">RTI Saathi</h3>
                 <p>
                   <span className="status">
-                    Not live yet. Planned at rti.nikshith.cv
+                    Live at{" "}
+                    <a href="https://rti.nikshith.cv/">rti.nikshith.cv</a>
                   </span>
                 </p>
                 <p>
@@ -283,7 +289,10 @@ export default function Home() {
                 <h3 id="medprice">MedPrice</h3>
                 <p>
                   <span className="status">
-                    Not live yet. Planned at medprice.nikshith.cv
+                    Live at{" "}
+                    <a href="https://medprice.nikshith.cv/">
+                      medprice.nikshith.cv
+                    </a>
                   </span>
                 </p>
                 <p>
@@ -332,14 +341,20 @@ export default function Home() {
               <div className="product__text">
                 <h3 id="mp">MP Tracker</h3>
                 <p>
-                  <span className="status">Being built. Not live yet.</span>
+                  <span className="status">
+                    Live.{" "}
+                    <a href="https://mp-tracker-parliament.nikshithnooka.workers.dev/">
+                      Open MP Tracker
+                    </a>
+                  </span>
                 </p>
                 <p>
-                  It will show what Members of Parliament asked and what the
-                  government answered. Rajya Sabha answers are reproduced word
-                  for word from its official Debates, which allow reuse with a
-                  credit line, each with a clearly labelled summary beside it.
-                  The Lok Sabha website, sansad.in, says its contents may not be
+                  It shows what Members of the Rajya Sabha asked in session 267
+                  (the Budget Session of 2025) and what the government answered.
+                  Answers are reproduced word for word from the official
+                  Debates, which allow reuse with a credit line. A few have a
+                  clearly labelled AI summary beside the official text. The Lok
+                  Sabha website, sansad.in, says its contents may not be
                   reproduced without permission, so Lok Sabha questions appear
                   only as links to sansad.in.
                 </p>
