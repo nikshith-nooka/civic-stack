@@ -1,5 +1,7 @@
 # Security
 
+> **Moved, 2026-12-24 (#69):** MedPrice now lives in [nikshith-nooka/medprice](https://github.com/nikshith-nooka/medprice) and MP Tracker in [nikshith-nooka/mp-tracker](https://github.com/nikshith-nooka/mp-tracker). Parts of this document that describe `apps/medprice` or MP Tracker record the state before the move.
+
 Security-relevant behaviour of the code on `main` (82a6697), read from the source. Nothing is deployed, so every statement is about code and local runs; behaviour on Cloudflare's edge is **NOT VERIFIED**. No certification or compliance claim is made.
 
 To report a problem: open an issue on github.com/nikshith-nooka/civic-stack (no private channel is set up; do not post exploit details publicly until fixed).

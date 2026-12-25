@@ -2,7 +2,6 @@ import { defineConfig } from "@playwright/test";
 
 const apps = [
   { name: "rti", port: 5174 },
-  { name: "medprice", port: 5175 },
   { name: "home", port: 5176 },
 ];
 

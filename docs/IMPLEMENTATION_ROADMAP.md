@@ -1,5 +1,7 @@
 # Implementation roadmap
 
+> **Moved, 2026-12-24 (#69):** MedPrice now lives in [nikshith-nooka/medprice](https://github.com/nikshith-nooka/medprice) and MP Tracker in [nikshith-nooka/mp-tracker](https://github.com/nikshith-nooka/mp-tracker). Parts of this document that describe `apps/medprice` or MP Tracker record the state before the move.
+
 Remaining work on `main` (82a6697), grouped by the GitHub milestones M1–M7. Issue numbers are existing issues; items marked "no issue" have none yet. No dates are given: nothing in the repo or the issues sets one, and no milestone has a due date (`gh api repos/nikshith-nooka/civic-stack/milestones`).
 
 **Owner** marks items only the owner can do or approve.

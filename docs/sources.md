@@ -1,5 +1,7 @@
 # Data sources and licences
 
+> **Moved, 2026-12-24 (#69):** MedPrice now lives in [nikshith-nooka/medprice](https://github.com/nikshith-nooka/medprice) and MP Tracker in [nikshith-nooka/mp-tracker](https://github.com/nikshith-nooka/mp-tracker). Parts of this document that describe `apps/medprice` or MP Tracker record the state before the move.
+
 Every source civic-stack reads, what it holds, and the reuse terms it states. All rows were read on **2026-12-24** with an automated fetcher (no browser, no spoofed User-Agent). Quotes are verbatim and short. **VERIFIED** means the page or file was read on that date and the quote/fact comes from it; **NOT VERIFIED** gives the reason.
 
 ## Summary

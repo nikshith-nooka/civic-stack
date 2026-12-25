@@ -1,5 +1,7 @@
 # civic-stack build plan
 
+> **Moved, 2026-12-24 (#69):** MedPrice now lives in [nikshith-nooka/medprice](https://github.com/nikshith-nooka/medprice) and MP Tracker in [nikshith-nooka/mp-tracker](https://github.com/nikshith-nooka/mp-tracker). Parts of this document that describe `apps/medprice` or MP Tracker record the state before the move.
+
 Two civic tools for everyday use, built on Cloudflare's free tier:
 
 - **RTI Saathi** (`rti.nikshith.cv`) drafts a Right to Information application, makes the PDF on your phone and reminds you of every deadline.

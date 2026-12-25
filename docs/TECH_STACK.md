@@ -1,5 +1,7 @@
 # Tech stack
 
+> **Moved, 2026-12-24 (#69):** MedPrice now lives in [nikshith-nooka/medprice](https://github.com/nikshith-nooka/medprice) and MP Tracker in [nikshith-nooka/mp-tracker](https://github.com/nikshith-nooka/mp-tracker). Parts of this document that describe `apps/medprice` or MP Tracker record the state before the move.
+
 What `main` (82a6697) actually uses, from the `package.json` files, `packages/ingest/pyproject.toml`, `wrangler.jsonc` files and `.github/workflows/ci.yml`. The "why" column quotes or follows [PLAN.md](PLAN.md) §3 unless another source is named. Version ranges are as written in the manifests.
 
 ---

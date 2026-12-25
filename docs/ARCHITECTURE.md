@@ -1,5 +1,7 @@
 # Architecture
 
+> **Moved, 2026-12-24 (#69):** MedPrice now lives in [nikshith-nooka/medprice](https://github.com/nikshith-nooka/medprice) and MP Tracker in [nikshith-nooka/mp-tracker](https://github.com/nikshith-nooka/mp-tracker). Parts of this document that describe `apps/medprice` or MP Tracker record the state before the move.
+
 How the code on `main` (82a6697) fits together. This describes what exists, not the plan; differences from [PLAN.md](PLAN.md) are called out. Audit and gaps: [PROJECT_AUDIT.md](PROJECT_AUDIT.md).
 
 ---

@@ -1,5 +1,7 @@
 # QA strategy
 
+> **Moved, 2026-12-24 (#69):** MedPrice now lives in [nikshith-nooka/medprice](https://github.com/nikshith-nooka/medprice) and MP Tracker in [nikshith-nooka/mp-tracker](https://github.com/nikshith-nooka/mp-tracker). Parts of this document that describe `apps/medprice` or MP Tracker record the state before the move.
+
 How `main` (82a6697) is tested today, what CI runs, and what is not covered. Counts come from CI run 51532520672 (main, 82a6697) or the commands named.
 
 ---
